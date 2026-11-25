@@ -1,13 +1,14 @@
 using Microsoft.Extensions.Options;
+using Scheduler.JobsOptions;
 
 namespace Scheduler;
 
 public class Worker : BackgroundService
 {
     private readonly ILogger<Worker> _logger;
-    private readonly SchedulerSettings _settings;
+    private readonly LessonPlannerJobOptions _settings;
 
-    public Worker(ILogger<Worker> logger, IOptions<SchedulerSettings> settings)
+    public Worker(ILogger<Worker> logger, IOptions<LessonPlannerJobOptions> settings)
     {
         _logger = logger;
         _settings = settings.Value;

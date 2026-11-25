@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Database.Data;
+using Database.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Scheduler.JobsOptions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,14 +15,16 @@ namespace Scheduler.Jobs
     public class LessonPlannerJob : IJob
     {
         private readonly ILogger<LessonPlannerJob> logger;
-        private readonly IOptions<SchedulerSettings> options;
+        private readonly IOptions<LessonPlannerJobOptions> options;
         private readonly IHttpClientFactory httpClientFactory;
+        private readonly DbContextOptions<DataContext> dbOptions;
 
-        public LessonPlannerJob(ILogger<LessonPlannerJob> logger, IOptions<SchedulerSettings> options, IHttpClientFactory httpClientFactory)
+        public LessonPlannerJob(ILogger<LessonPlannerJob> logger, IOptions<LessonPlannerJobOptions> options, IHttpClientFactory httpClientFactory, DbContextOptions<DataContext> dbOptions)
         {
             this.logger = logger;
             this.options = options;
             this.httpClientFactory = httpClientFactory;
+            this.dbOptions = dbOptions;
         }
 
         
@@ -33,9 +39,12 @@ namespace Scheduler.Jobs
                 var uriBuilder = new UriBuilder(baseUrl);
                 var query = System.Web.HttpUtility.ParseQueryString(uriBuilder.Query);
 
+                var startAt = DateTime.UtcNow.AddDays(-options.Value.DaysAgo);
+                var endAt = DateTime.UtcNow.AddDays(1);
+
                 // Добавляем параметры
-                query["timeMin"] = DateTime.Now.AddDays(-options.Value.DaysAgo).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
-                query["timeMax"] = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+                query["timeMin"] = startAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+                query["timeMax"] = endAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
                 query["singleEvents"] = "true"; // Пробелы закодируются автоматически
                 query["orderBy"] = "startTime";
 
@@ -46,9 +55,67 @@ namespace Scheduler.Jobs
                 logger.Log(LogLevel.Information, "Check");
                 using HttpClient client = httpClientFactory.CreateClient();
                 //client.BaseAddress = new Uri(finalUrl);
-                var jsonSchedule = await client.GetFromJsonAsync<ScheduleDayList>(finalUrl);
+                var googleLessons = await client.GetFromJsonAsync<ScheduleDayList>(finalUrl);
+                if (googleLessons == null) return;
+                await using var Db = new DataContext(dbOptions);
+
+                var lessons = await Db.Lessons.AsNoTracking().Where(l => l.StartedAt > startAt && l.StartedAt < endAt).ToListAsync();
                 
-                
+                foreach ( var lesson in googleLessons.Items )
+                {
+
+                    string googleTimeZoneId = lesson.Start.timeZone;
+                    TimeZoneInfo googleTimeZone = TimeZoneInfo.FindSystemTimeZoneById(googleTimeZoneId);
+
+                    // 2. Берем "сырое" время и явно указываем, что оно относится к этому поясу
+                    DateTime localStart = DateTime.SpecifyKind(lesson.Start.dateTime, DateTimeKind.Unspecified);
+
+                    // 3. Конвертируем в UTC (это то, что нужно сохранить в PostgreSQL)
+                    DateTime utcStart = TimeZoneInfo.ConvertTimeToUtc(localStart, googleTimeZone);
+
+                    // 2. Берем "сырое" время и явно указываем, что оно относится к этому поясу
+                    DateTime localEnd = DateTime.SpecifyKind(lesson.End.dateTime, DateTimeKind.Unspecified);
+
+                    // 3. Конвертируем в UTC (это то, что нужно сохранить в PostgreSQL)
+                    DateTime utcEnd = TimeZoneInfo.ConvertTimeToUtc(localEnd, googleTimeZone);
+
+                    var finedWord = await Db.FindWords.FirstOrDefaultAsync(f => f.Id == lesson.Summary);
+
+                    if (!lessons.Any(l => l.StartedAt == utcStart))
+                    {
+                        if (finedWord == null)
+                        {
+                            var newStudent = new Student() { Name = lesson.Summary, IsTemporary = true};
+                            var newFindWord = new FindWord() { Id = lesson.Summary, StudentId = newStudent.Id, Student = newStudent};
+                            var newLesson = new Lesson() {StudentId = newStudent.Id, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd};
+
+                            await Db.AddAsync(newStudent);
+                            await Db.AddAsync(newFindWord);
+
+                            await Db.SaveChangesAsync();
+
+                            await Db.AddAsync(newLesson);
+
+                            await Db.SaveChangesAsync();
+
+                        }
+                        else
+                        {
+                            var newLesson = new Lesson() { StudentId = finedWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd };
+                            await Db.AddAsync(newLesson);
+                            await Db.SaveChangesAsync();
+                        }
+                    }
+                    else
+                    {
+                        var sameLesson = lessons.FirstOrDefault(l => l.StudentId == finedWord.StudentId);
+
+                        lessons.Remove(sameLesson);
+                    }
+                }
+
+                Db.Lessons.RemoveRange(lessons);
+
             }
             else
             {
