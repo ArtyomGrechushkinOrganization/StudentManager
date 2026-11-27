@@ -9,6 +9,7 @@ namespace Scheduler
         public string Summary {  get; set; }
         public CallendarDateTime Start { get; set; }
         public CallendarDateTime End { get; set; }
-       
+        public string? HtmlLink { get; set; }
+
     }
 }

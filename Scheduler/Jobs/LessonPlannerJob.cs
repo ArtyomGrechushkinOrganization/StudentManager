@@ -59,7 +59,14 @@ namespace Scheduler.Jobs
                 if (googleLessons == null) return;
                 await using var Db = new DataContext(dbOptions);
 
-                var lessons = await Db.Lessons.AsNoTracking().Where(l => l.StartedAt > startAt && l.StartedAt < endAt).ToListAsync();
+                /*await Db.Lessons.ExecuteDeleteAsync();
+                await Db.Students.ExecuteDeleteAsync();
+                await Db.FindWords.ExecuteDeleteAsync();
+                await Db.SaveChangesAsync();*/
+
+                var testLessonsCount = await Db.Lessons.CountAsync();
+
+                var lessons = await Db.Lessons.AsNoTracking().Where(l => l.EndAt> startAt && l.StartedAt < endAt).ToListAsync();
                 
                 foreach ( var lesson in googleLessons.Items )
                 {
@@ -85,14 +92,15 @@ namespace Scheduler.Jobs
                     {
                         if (finedWord == null)
                         {
-                            var newStudent = new Student() { Name = lesson.Summary, IsTemporary = true};
-                            var newFindWord = new FindWord() { Id = lesson.Summary, StudentId = newStudent.Id, Student = newStudent};
-                            var newLesson = new Lesson() {StudentId = newStudent.Id, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd};
+                            var newStudent = new Student() { Name = lesson.Summary, IsTemporary = true, CurrentPrice = options.Value.HourCost};
 
                             await Db.AddAsync(newStudent);
-                            await Db.AddAsync(newFindWord);
-
                             await Db.SaveChangesAsync();
+
+                            var newFindWord = new FindWord() { Id = lesson.Summary, StudentId = newStudent.Id, Student = newStudent};
+                            var newLesson = new Lesson() {StudentId = newStudent.Id, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = newStudent.CurrentPrice, HtmlLink = lesson.HtmlLink};
+
+                            await Db.AddAsync(newFindWord);
 
                             await Db.AddAsync(newLesson);
 
@@ -101,7 +109,8 @@ namespace Scheduler.Jobs
                         }
                         else
                         {
-                            var newLesson = new Lesson() { StudentId = finedWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd };
+                            var studentPrice = await Db.Students.Where(s => s.Id == finedWord.StudentId).Select(s => s.CurrentPrice).FirstAsync();
+                            var newLesson = new Lesson() { StudentId = finedWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = studentPrice, HtmlLink = lesson.HtmlLink };
                             await Db.AddAsync(newLesson);
                             await Db.SaveChangesAsync();
                         }
@@ -115,6 +124,8 @@ namespace Scheduler.Jobs
                 }
 
                 Db.Lessons.RemoveRange(lessons);
+
+                testLessonsCount = await Db.Lessons.CountAsync();
 
             }
             else
