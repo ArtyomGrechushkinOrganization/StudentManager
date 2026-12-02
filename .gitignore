@@ -1,4 +1,11 @@
-﻿/.idea
-/.vs
-**obj
-**bin
+# Rider и Visual Studio
+.idea/
+.vs/
+
+# Файлы сборки .NET
+**/bin/
+**/obj/
+
+# macOS
+.DS_Store
+**/.DS_Store
