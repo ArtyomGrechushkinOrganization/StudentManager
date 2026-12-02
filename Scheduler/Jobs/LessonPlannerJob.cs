@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Diagnostics;
 
 namespace Scheduler.Jobs
 {
@@ -31,6 +32,8 @@ namespace Scheduler.Jobs
 
         public async Task ExecuteAsync(CancellationToken stoppingToken)
         {
+            
+
             if(DateTime.Now >= options.Value.SchedulerStartTime && DateTime.Now <= options.Value.SchedulerEndTime)
             {
                 string baseUrl = options.Value.CallendarUrl;
@@ -59,79 +62,103 @@ namespace Scheduler.Jobs
                 if (googleLessons == null) return;
                 await using var Db = new DataContext(dbOptions);
 
-                /*await Db.Lessons.ExecuteDeleteAsync();
+                await Db.Lessons.ExecuteDeleteAsync();
                 await Db.Students.ExecuteDeleteAsync();
                 await Db.FindWords.ExecuteDeleteAsync();
-                await Db.SaveChangesAsync();*/
+                await Db.SaveChangesAsync();
+
+                var stopWatch = Stopwatch.StartNew();
 
                 var testLessonsCount = await Db.Lessons.CountAsync();
 
-                var lessons = await Db.Lessons.AsNoTracking().Where(l => l.EndAt> startAt && l.StartedAt < endAt).ToListAsync();
-                
+                var lessons = await Db.Lessons.Where(l => l.EndAt> startAt && l.StartedAt < endAt).Select(l => new {l.Id, l.StartedAt, l.StudentId}).ToListAsync();
+
+                var findWords = await Db.FindWords.Where(f => googleLessons.Items.Select(l => l.Summary).Contains(f.Id)).Select(f => new {f.StudentId, f.Student.CurrentPrice, f.Id}).AsNoTracking().ToListAsync();
+
+                var newStudents = new List<Student>();
+
+                var newFindWords = new List<FindWord>();
+
+                var newLessons = new List<Lesson>();
+
                 foreach ( var lesson in googleLessons.Items )
                 {
 
                     string googleTimeZoneId = lesson.Start.timeZone;
                     TimeZoneInfo googleTimeZone = TimeZoneInfo.FindSystemTimeZoneById(googleTimeZoneId);
 
-                    // 2. Берем "сырое" время и явно указываем, что оно относится к этому поясу
                     DateTime localStart = DateTime.SpecifyKind(lesson.Start.dateTime, DateTimeKind.Unspecified);
-
-                    // 3. Конвертируем в UTC (это то, что нужно сохранить в PostgreSQL)
                     DateTime utcStart = TimeZoneInfo.ConvertTimeToUtc(localStart, googleTimeZone);
-
-                    // 2. Берем "сырое" время и явно указываем, что оно относится к этому поясу
                     DateTime localEnd = DateTime.SpecifyKind(lesson.End.dateTime, DateTimeKind.Unspecified);
-
-                    // 3. Конвертируем в UTC (это то, что нужно сохранить в PostgreSQL)
                     DateTime utcEnd = TimeZoneInfo.ConvertTimeToUtc(localEnd, googleTimeZone);
 
-                    var finedWord = await Db.FindWords.FirstOrDefaultAsync(f => f.Id == lesson.Summary);
+                    
 
                     if (!lessons.Any(l => l.StartedAt == utcStart))
                     {
-                        if (finedWord == null)
+                        var findWord = findWords.FirstOrDefault(w => w.Id == lesson.Summary) ?? newFindWords.Select(f => new { f.StudentId, f.Student.CurrentPrice, f.Id }).FirstOrDefault(w => w.Id == lesson.Summary);
+
+                        if (findWord == null)
                         {
                             var newStudent = new Student() { Name = lesson.Summary, IsTemporary = true, CurrentPrice = options.Value.HourCost};
+                            newStudents.Add(newStudent);
 
-                            await Db.AddAsync(newStudent);
-                            await Db.SaveChangesAsync();
+                            var newFindWord = new FindWord() { Id = lesson.Summary, Student = newStudent};
+                            newFindWords.Add(newFindWord);
 
-                            var newFindWord = new FindWord() { Id = lesson.Summary, StudentId = newStudent.Id, Student = newStudent};
-                            var newLesson = new Lesson() {StudentId = newStudent.Id, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = newStudent.CurrentPrice, HtmlLink = lesson.HtmlLink};
-
-                            await Db.AddAsync(newFindWord);
-
-                            await Db.AddAsync(newLesson);
-
-                            await Db.SaveChangesAsync();
+                            var newLesson = new Lesson() {Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = newStudent.CurrentPrice, HtmlLink = lesson.HtmlLink, Student = newStudent};
+                            newLessons.Add(newLesson);
 
                         }
                         else
                         {
-                            var studentPrice = await Db.Students.Where(s => s.Id == finedWord.StudentId).Select(s => s.CurrentPrice).FirstAsync();
-                            var newLesson = new Lesson() { StudentId = finedWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = studentPrice, HtmlLink = lesson.HtmlLink };
-                            await Db.AddAsync(newLesson);
-                            await Db.SaveChangesAsync();
+                            var newLesson = new Lesson() { StudentId = findWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = findWord.CurrentPrice, HtmlLink = lesson.HtmlLink };
+                            newLessons.Add(newLesson);  
                         }
                     }
                     else
                     {
-                        var sameLesson = lessons.FirstOrDefault(l => l.StudentId == finedWord.StudentId);
+                        var findWord = findWords.First(w => w.Id == lesson.Summary);
+
+                        var sameLesson = lessons.First(l => l.StudentId == findWord.StudentId);
 
                         lessons.Remove(sameLesson);
                     }
                 }
 
-                Db.Lessons.RemoveRange(lessons);
+                await Db.Students.AddRangeAsync(newStudents);
+                await Db.SaveChangesAsync();
+
+                foreach (var word in newFindWords)
+                {
+                    word.StudentId = word.Student.Id;
+                }
+
+                foreach (var lesson in newLessons)
+                {
+                    lesson.StudentId = lesson.Student.Id;
+                }
+
+                await Db.FindWords.AddRangeAsync(newFindWords);
+                await Db.Lessons.AddRangeAsync(newLessons);
+
+                await Db.SaveChangesAsync();
+
+
+                await Db.Lessons.Where(l => lessons.Select(e => e.Id).Contains(l.Id)).ExecuteDeleteAsync();
 
                 testLessonsCount = await Db.Lessons.CountAsync();
+
+                stopWatch.Stop();
+                Console.WriteLine("Операция заняла: " + stopWatch.ElapsedMilliseconds);
 
             }
             else
             {
                 logger.Log(LogLevel.Information, "Timeout");
             }
+
+            
             return;
         }
     }
