@@ -5,26 +5,59 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client"
         mc:Ignorable="d"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"          
+
         Title="MainWindow" Height="225" Width="333">
     <Grid>
-        <Grid.Background>
-            <ImageBrush/>
-        </Grid.Background>
-        <Border>
+        <Border CornerRadius="16" 
+                Background="#14223B">
             <Grid>
-                <Viewbox Height="50" Stretch="Fill" VerticalAlignment="Top">
-                    <Image HorizontalAlignment="Center" VerticalAlignment="Top" Source="/Assets/background1.png" />    
+                <Grid.OpacityMask>
+                    <VisualBrush>
+                        <VisualBrush.Visual>
+                            <Border Background="Black"
+                                    CornerRadius="16"
+                                    Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}"
+                                    Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}"/>
+                        </VisualBrush.Visual>
+                    </VisualBrush>
+                </Grid.OpacityMask>
+
+                <Grid Height="50" VerticalAlignment="Top">
+                    <Image Source="/Assets/background1.png" Stretch="UniformToFill" />
+
+                    <Viewbox Stretch="Fill">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="50"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Content="Х" 
+                                    Grid.Column="3"                        
+                                    FontSize="35"                        
+                                    Foreground="Gray"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand" 
+                                    Command="{Binding CloseCommand}"/>  
+                        </Grid>
+                    </Viewbox>
+                </Grid>
+
+                <Viewbox Margin="0,50,0,0" Stretch="Fill">
+                    <Image Source="/Assets/backgroun2.png"/>
                 </Viewbox>
                 
-                <Button Content="Х" HorizontalAlignment="Left" Margin="283,10,0,0" VerticalAlignment="Top" Width="16">
-                    <Button.Background>
-                        <ImageBrush/>
-                    </Button.Background>
-                </Button>
                 <Image HorizontalAlignment="Left" Height="32" Margin="19,4,0,0" VerticalAlignment="Top" Width="29"
-                       Source="/Assets/ss.png" RenderTransformOrigin="0.914,0.137"/>
-                <Label Content="Проведённые уроки:" HorizontalAlignment="Left" Margin="62,8,0,0" VerticalAlignment="Top" Width="172"/>
+                       Source="pack://application:,,,/Assets/ss.png" RenderTransformOrigin="0.914,0.137"/>
 
+                <Label Content="Проведённые уроки:" FontSize="17" HorizontalAlignment="Left" Margin="62,8,0,0" VerticalAlignment="Top" Width="183" Foreground="White"/>
             </Grid>
         </Border>
     </Grid>
