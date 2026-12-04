@@ -1,3 +1,4 @@
+using Controllers.Models;
 using Database.Data;
 using Database.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -42,9 +43,42 @@ public class StudentsController: ControllerBase
     
     //создание ученика
     [HttpPost]
-    public async Task<ActionResult<Student>> Create(Student student)
+    public async Task<ActionResult<Student>> Create(CreateStudentRequest request)
     {
-        _context.Students.Add(student);
+        if (request.FindWord != null)
+        {
+           var findWordBool = await _context.FindWords.AnyAsync(w => w.Id == request.FindWord);
+           if (findWordBool)
+           {
+               return Conflict("Такой псевдоним уже есть");
+           }
+        }
+        else
+        {
+            var findWordBool = await _context.FindWords.AnyAsync(w => w.Id == request.Name);
+            if (findWordBool)
+            {
+                return Conflict("Такое имя уже есть в псевдонимах");
+            }
+        }
+        
+        var student = new Student()
+        {
+            Name = request.Name,
+            CurrentPrice = request.CurrentPrice
+        };
+
+        await _context.Students.AddAsync(student);
+        await _context.SaveChangesAsync();
+        
+        var findWord = new FindWord
+        {
+            //Id = request.FindWord != null ?request.FindWord:request.Name,
+            Id = request.FindWord ?? request.Name,
+            StudentId = student.Id
+        };
+        
+        await _context.FindWords.AddAsync(findWord);
         await _context.SaveChangesAsync();
         return Ok(student);
     }
