@@ -9,7 +9,7 @@ namespace Database.Models
         public Student Student { get; set; }
         public int? Price { get; set; }
         public ELessonStatus Status { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime StartedAt   { get; set; }
         public DateTime EndAt { get; set; }
         public string? HtmlLink { get; set; }
