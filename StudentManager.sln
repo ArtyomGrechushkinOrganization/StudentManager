@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Scheduler", "Scheduler\Sche
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Database", "Database\Database.csproj", "{79F55E1F-ADE0-41F9-988F-D0D2E22AE9DE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Controllers", "Controllers\Controllers.csproj", "{77CB5BBB-0389-46B7-939D-9DD3320C136A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{79F55E1F-ADE0-41F9-988F-D0D2E22AE9DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{79F55E1F-ADE0-41F9-988F-D0D2E22AE9DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{79F55E1F-ADE0-41F9-988F-D0D2E22AE9DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

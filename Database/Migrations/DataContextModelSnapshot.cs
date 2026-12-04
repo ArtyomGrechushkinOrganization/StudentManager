@@ -34,7 +34,7 @@ namespace Database.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("FindWords", (string)null);
+                    b.ToTable("FindWords");
                 });
 
             modelBuilder.Entity("Database.Models.Lesson", b =>
@@ -68,7 +68,7 @@ namespace Database.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("Lessons", (string)null);
+                    b.ToTable("Lessons");
                 });
 
             modelBuilder.Entity("Database.Models.Student", b =>
@@ -91,7 +91,7 @@ namespace Database.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Students", (string)null);
+                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Database.Models.StudentLog", b =>
@@ -120,7 +120,7 @@ namespace Database.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("StudentLogs", (string)null);
+                    b.ToTable("StudentLogs");
                 });
 
             modelBuilder.Entity("Database.Models.FindWord", b =>
