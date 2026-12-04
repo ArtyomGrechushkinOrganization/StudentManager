@@ -3,13 +3,8 @@ using Database.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Scheduler.JobsOptions;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json;
-using System.Diagnostics;
 
 namespace Scheduler.Jobs
 {
@@ -67,13 +62,11 @@ namespace Scheduler.Jobs
                 await Db.FindWords.ExecuteDeleteAsync();
                 await Db.SaveChangesAsync();
 
-                var stopWatch = Stopwatch.StartNew();
-
                 var testLessonsCount = await Db.Lessons.CountAsync();
 
                 var lessons = await Db.Lessons.Where(l => l.EndAt> startAt && l.StartedAt < endAt).Select(l => new {l.Id, l.StartedAt, l.StudentId}).ToListAsync();
 
-                var findWords = await Db.FindWords.Where(f => googleLessons.Items.Select(l => l.Summary).Contains(f.Id)).Select(f => new {f.StudentId, f.Student.CurrentPrice, f.Id}).AsNoTracking().ToListAsync();
+                var findWords = await Db.FindWords.Where(f => googleLessons.Items.Select(l => l.Summary).Contains(f.Id)).Select(f => new {f.StudentId, f.Student.CurrentPrice, f.Id, Student = (Student?)null}).AsNoTracking().ToListAsync();
 
                 var newStudents = new List<Student>();
 
@@ -96,7 +89,7 @@ namespace Scheduler.Jobs
 
                     if (!lessons.Any(l => l.StartedAt == utcStart))
                     {
-                        var findWord = findWords.FirstOrDefault(w => w.Id == lesson.Summary) ?? newFindWords.Select(f => new { f.StudentId, f.Student.CurrentPrice, f.Id }).FirstOrDefault(w => w.Id == lesson.Summary);
+                        var findWord = findWords.FirstOrDefault(w => w.Id == lesson.Summary) ?? newFindWords.Select(f => new { f.StudentId, f.Student.CurrentPrice, f.Id, Student = (Student?)f.Student}).FirstOrDefault(w => w.Id == lesson.Summary);
 
                         if (findWord == null)
                         {
@@ -112,7 +105,8 @@ namespace Scheduler.Jobs
                         }
                         else
                         {
-                            var newLesson = new Lesson() { StudentId = findWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = findWord.CurrentPrice, HtmlLink = lesson.HtmlLink };
+                            
+                            var newLesson = new Lesson() { Student = findWord.Student, StudentId = findWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = findWord.CurrentPrice, HtmlLink = lesson.HtmlLink };
                             newLessons.Add(newLesson);  
                         }
                     }
@@ -136,6 +130,11 @@ namespace Scheduler.Jobs
 
                 foreach (var lesson in newLessons)
                 {
+                    if(lesson.StudentId > 0)
+                    {
+                        continue;
+                    }
+                    
                     lesson.StudentId = lesson.Student.Id;
                 }
 
@@ -148,9 +147,6 @@ namespace Scheduler.Jobs
                 await Db.Lessons.Where(l => lessons.Select(e => e.Id).Contains(l.Id)).ExecuteDeleteAsync();
 
                 testLessonsCount = await Db.Lessons.CountAsync();
-
-                stopWatch.Stop();
-                Console.WriteLine("Операция заняла: " + stopWatch.ElapsedMilliseconds);
 
             }
             else
