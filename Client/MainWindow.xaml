@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Client"
+        xmlns:local="clr-namespace:Client"                
+        d:DataContext="{d:DesignInstance Type=local:MainViewModel, IsDesignTimeCreatable=True}"
         mc:Ignorable="d"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -25,10 +26,15 @@
                         </VisualBrush.Visual>
                     </VisualBrush>
                 </Grid.OpacityMask>
-
+                
+                <Image Source="/Assets/background2.png" 
+                       Stretch="UniformToFill" 
+                       VerticalAlignment="Bottom" 
+                       Height="175" 
+                       Opacity="0.5"/>
+                
                 <Grid Height="50" VerticalAlignment="Top">
                     <Image Source="/Assets/background1.png" Stretch="UniformToFill" />
-
                     <Viewbox Stretch="Fill">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -45,15 +51,114 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Cursor="Hand" 
-                                    Command="{Binding CloseCommand}"/>  
+                                    Command="{Binding CloseCommand}"/>
                         </Grid>
                     </Viewbox>
                 </Grid>
 
-                <Viewbox Margin="0,50,0,0" Stretch="Fill">
-                    <Image Source="/Assets/backgroun2.png"/>
-                </Viewbox>
-                
+                <ListView Height="175" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" 
+                          ItemsSource="{Binding LessonsDays}"
+                          Background="Transparent" 
+                          BorderThickness="0">  
+
+                    <!-- Делаем фон скролла прозрачным -->
+                    <ListView.Resources>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Background" Value="Transparent"/>
+                        </Style>
+                    </ListView.Resources>
+
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <!-- Убираем стандартную подсветку при наведении, если она мешает -->
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#33FFFFFF"/>
+                                    <!-- полупрозрачный белый -->
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Grid HorizontalAlignment="Stretch">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Отображение данных родительского элемента -->
+                                    <Image HorizontalAlignment="Left" VerticalAlignment="Center" Height="32" Width="30" Source="Assets/ss.png" Grid.Column="0" />
+                                    <TextBlock Text="{Binding DateText}" Width="66" Foreground="White" Grid.Column="1" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding LessonCountText}" Width="66" Foreground="White" Grid.Column="3" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <!-- Вложенный список -->
+                                <ListView ItemsSource="{Binding Lessons}" 
+                                          Background="Transparent" 
+                                          Foreground="White"
+                                          BorderThickness="0">  
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Width="40" Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="0"/>
+                                                <Button Width="40" Height="40" 
+                                                        Background="Transparent" 
+                                                        BorderThickness="0" 
+                                                        Cursor="Hand"
+                                                        Grid.Column="2"
+                                                        Command="{Binding MyCommand}">
+                                                    <Image Source="/Assets/closeButton.png" Stretch="Uniform"/>
+                                                </Button>
+                                                <Button Width="40" Height="40" 
+                                                        Background="Transparent" 
+                                                        BorderThickness="0" 
+                                                        Cursor="Hand"
+                                                        Grid.Column="3"
+                                                        Command="{Binding MyCommand}">
+                                                    <Image Source="/Assets/idkButton.png" Stretch="Uniform"/>
+                                                </Button>
+                                                <Button Width="40" Height="40" 
+                                                        Background="Transparent" 
+                                                        BorderThickness="0" 
+                                                        Cursor="Hand"
+                                                        Grid.Column="4"
+                                                        Command="{Binding MyCommand}">
+                                                    <Image Source="/Assets/payButton.png" Stretch="Uniform"/>
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <!--<Viewbox Margin="0,50,0,0" Stretch="Fill" Panel.ZIndex="-1">
+                    <Image Source="/Assets/background2.png"/>
+                </Viewbox>-->
+
                 <Image HorizontalAlignment="Left" Height="32" Margin="19,4,0,0" VerticalAlignment="Top" Width="29"
                        Source="pack://application:,,,/Assets/ss.png" RenderTransformOrigin="0.914,0.137"/>
 

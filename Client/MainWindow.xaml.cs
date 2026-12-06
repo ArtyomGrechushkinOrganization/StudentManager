@@ -35,8 +35,8 @@ namespace Client
             // Рабочая область в физических пикселях → в WPF-единицы
             var workArea = screen.WorkingArea;
 
-            Left = workArea.Right / dpi.DpiScaleX - Width - 10;
-            Top = workArea.Bottom / dpi.DpiScaleY - Height - 20;
+            Left = workArea.Right / dpi.DpiScaleX - Width - 400;
+            Top = workArea.Bottom / dpi.DpiScaleY - Height - 400;
         }
     }
 }
