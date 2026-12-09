@@ -10,7 +10,7 @@ namespace Scheduler.JobsOptions
         public DateTime SchedulerStartTime { get; set; }
         public TimeSpan Interval { get; set; }
         public DateTime SchedulerEndTime { get; set; }
-        public int DaysAgo { get; set; }
+        public TimeSpan DaysAgo { get; set; }
         public int HourCost { get; set; }
 
     }

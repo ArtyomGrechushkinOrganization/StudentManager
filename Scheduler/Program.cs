@@ -1,5 +1,6 @@
 using Database.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Scheduler.Jobs;
 using Scheduler.JobsOptions;
 
@@ -9,19 +10,22 @@ public class Program
 {
     public static void Main(string[] args)
     {
-        var builder = Host.CreateApplicationBuilder(args);
+        var builder = WebApplication.CreateBuilder(args);
         
         builder.Services.AddHostedService<JobScheduler>();
         builder.Services.AddHttpClient();
+        builder.Services.AddSignalR();
         builder.Services.AddJob<DefaultTimerJob, DefaultTimerOptions>(builder.Configuration);
         builder.Services.AddJob<LessonPlannerJob, LessonPlannerJobOptions>(builder.Configuration);
-        
+        builder.Services.AddJob<DayResultJob, DayResultJobOptions>(builder.Configuration);
+
+
         builder.Services.AddDbContext<DataContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
 
-        builder.Services.Configure<LessonPlannerJobOptions>(builder.Configuration.GetSection("SchedulerSettings"));
-
-        var host = builder.Build();
-        host.Run();
+        var app = builder.Build();
+        app.MapHub<LessonHub>("/LessonHub");
+        app.Run();
+        
     }
 }
