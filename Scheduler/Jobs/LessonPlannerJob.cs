@@ -1,5 +1,6 @@
 ﻿using Database.Data;
 using Database.Models;
+using Database.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Scheduler.JobsOptions;
@@ -37,7 +38,7 @@ namespace Scheduler.Jobs
                 var uriBuilder = new UriBuilder(baseUrl);
                 var query = System.Web.HttpUtility.ParseQueryString(uriBuilder.Query);
 
-                var startAt = DateTime.UtcNow.AddDays(-options.Value.DaysAgo);
+                var startAt = DateTime.UtcNow-options.Value.DaysAgo;
                 var endAt = DateTime.UtcNow.AddDays(1);
 
                 // Добавляем параметры
@@ -61,8 +62,6 @@ namespace Scheduler.Jobs
                 await Db.Students.ExecuteDeleteAsync();
                 await Db.FindWords.ExecuteDeleteAsync();
                 await Db.SaveChangesAsync();
-
-                var testLessonsCount = await Db.Lessons.CountAsync();
 
                 var lessons = await Db.Lessons.Where(l => l.EndAt> startAt && l.StartedAt < endAt).Select(l => new {l.Id, l.StartedAt, l.StudentId}).ToListAsync();
 
@@ -99,14 +98,14 @@ namespace Scheduler.Jobs
                             var newFindWord = new FindWord() { Id = lesson.Summary, Student = newStudent};
                             newFindWords.Add(newFindWord);
 
-                            var newLesson = new Lesson() {Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = newStudent.CurrentPrice, HtmlLink = lesson.HtmlLink, Student = newStudent};
+                            var newLesson = new Lesson() {Status = ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = newStudent.CurrentPrice, HtmlLink = lesson.HtmlLink, Student = newStudent};
                             newLessons.Add(newLesson);
 
                         }
                         else
                         {
                             
-                            var newLesson = new Lesson() { Student = findWord.Student, StudentId = findWord.StudentId, Status = Enums.ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = findWord.CurrentPrice, HtmlLink = lesson.HtmlLink };
+                            var newLesson = new Lesson() { Student = findWord.Student, StudentId = findWord.StudentId, Status = ELessonStatus.Planned, StartedAt = utcStart, EndAt = utcEnd, Price = findWord.CurrentPrice, HtmlLink = lesson.HtmlLink };
                             newLessons.Add(newLesson);  
                         }
                     }
@@ -145,8 +144,6 @@ namespace Scheduler.Jobs
 
 
                 await Db.Lessons.Where(l => lessons.Select(e => e.Id).Contains(l.Id)).ExecuteDeleteAsync();
-
-                testLessonsCount = await Db.Lessons.CountAsync();
 
             }
             else
