@@ -3,11 +3,8 @@ using Database.Enums;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Scheduler.DTOs;
+using Contracts.DayResults;
 using Scheduler.JobsOptions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Scheduler.Jobs
 {
@@ -28,19 +25,28 @@ namespace Scheduler.Jobs
 
         public async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            /*await using var Db = new DataContext(dbOptions);
+            await using var Db = new DataContext(dbOptions);
 
             var lessons = new List<LessonResultModel>();
 
-            lessons = await Db.Lessons.Where(l => (DateTime.Now - l.StartedAt) >= options.Value.StartOffset && l.Status == ELessonStatus.Planned).Select(l => new LessonResultModel {StartAt = l.StartedAt.Date, Name = l.Student.Name, Status = l.Status}).AsNoTracking().ToListAsync();
-            var lessonsByDay = lessons.GroupBy(l => l.StartAt.Date).Select(l => new { Date = l.Key, Lessons = l.ToList()}).ToList();*/
+            var minStartTime = DateTime.UtcNow - options.Value.StartOffset;
 
-            await NotifyAsync();
             
+
+            lessons = await Db.Lessons.Where(l => minStartTime < l.StartedAt && l.Status == ELessonStatus.Planned && l.EndAt < DateTime.UtcNow).Select(l => new LessonResultModel {StartAt = l.StartedAt.Date, StudentId = l.StudentId, Id = l.Id}).AsNoTracking().ToListAsync();
+
+            /*var studentsInfo = Db.Students.Where(имя и темпорари);*/
+            /*добавить в лессонс*/
+
+            var lessonsByDay = lessons.GroupBy(l => l.StartAt.Date).Select(l => new DayResultItem { Day = l.Key, Lessons = l.ToList()}).OrderByDescending(l => l.Day).ToList();
+
+            var message = new DayResultMessage() { DayResults = lessonsByDay};
+
+            await hubContext.Clients.All.SendAsync("DayResultJob", message);
+
             return;
         }
 
-        public Task NotifyAsync() =>
-                hubContext.Clients.All.SendAsync("ReceiveMessage", "Урок запланирован");
+    
     }
 }

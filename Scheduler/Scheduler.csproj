@@ -9,6 +9,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Database\Database.csproj" />
+        <ProjectReference Include="..\Contracts\Contracts.csproj" />
         <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
     </ItemGroup>
 </Project>
