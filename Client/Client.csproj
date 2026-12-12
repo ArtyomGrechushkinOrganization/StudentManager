@@ -10,17 +10,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Assets\closeButton.png" />
-    <None Remove="Assets\idkButton.png" />
-    <None Remove="Assets\payButton.png" />
-    <None Remove="Assets\ss.png" />
+	  <Content Include="Assets\**\*">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\closeButton.png" />
-    <Resource Include="Assets\idkButton.png" />
-    <Resource Include="Assets\payButton.png" />
-    <Resource Include="Assets\ss.png" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
   </ItemGroup>
 
 </Project>

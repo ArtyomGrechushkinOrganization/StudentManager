@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client"                
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         d:DataContext="{d:DesignInstance Type=local:MainViewModel, IsDesignTimeCreatable=True}"
         mc:Ignorable="d"
         WindowStyle="None"
@@ -12,6 +13,20 @@
         ResizeMode="NoResize"          
 
         Title="MainWindow" Height="225" Width="333">
+
+    <Window.Resources>
+        <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
+            <Border Background="Transparent">
+                <ContentPresenter HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.3"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Window.Resources>
     <Grid>
         <Border CornerRadius="16" 
                 Background="#14223B">
@@ -116,34 +131,95 @@
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Width="40" Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="0"/>
-                                                <Button Width="40" Height="40" 
-                                                        Background="Transparent" 
-                                                        BorderThickness="0" 
+                                                <Image Source="{Binding IconStudent}" Stretch="Uniform" Grid.Column="0"/>
+                                                <TextBlock Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="2"/>
+                                                <TextBlock Text="{Binding LessonTimeString}" VerticalAlignment="Center" Grid.Column="4"/>
+
+                                                <Button Width="40" Height="40"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
                                                         Cursor="Hand"
-                                                        Grid.Column="2"
-                                                        Command="{Binding MyCommand}">
-                                                    <Image Source="/Assets/closeButton.png" Stretch="Uniform"/>
+                                                        Grid.Column="6"
+                                                        Command="{Binding MyCommand}"
+                                                        Template="{StaticResource FlatButtonTemplate}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Opacity" Value="0.7"/>
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Opacity" Value="1"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                    <TextBlock
+                                                        Text="❌" Foreground="Azure">
+                                                        
+                                                    </TextBlock>
+                                                    <!--<Image Source="/Assets/closeButton.png" Stretch="Uniform"/>-->
                                                 </Button>
-                                                <Button Width="40" Height="40" 
+                                                
+                                                <Button Width="80" Height="40" 
                                                         Background="Transparent" 
                                                         BorderThickness="0" 
                                                         Cursor="Hand"
-                                                        Grid.Column="3"
-                                                        Command="{Binding MyCommand}">
-                                                    <Image Source="/Assets/idkButton.png" Stretch="Uniform"/>
+                                                        Grid.Column="7"
+                                                        Command="{Binding CompletedButton.ClickCommand}"
+                                                        Template="{StaticResource FlatButtonTemplate}">
+
+                                                    <i:Interaction.Triggers>
+                                                        <i:EventTrigger EventName="MouseEnter">
+                                                            <i:InvokeCommandAction Command="{Binding CompletedButton.EnterCommand}"/>
+                                                        </i:EventTrigger>
+                                                        <i:EventTrigger EventName="MouseLeave">
+                                                            <i:InvokeCommandAction Command="{Binding CompletedButton.ExitCommand}"/>
+                                                        </i:EventTrigger>
+                                                    </i:Interaction.Triggers>
+
+                                                    <Button.Style>
+                                                        <Style TargetType="Button">
+                                                            <Setter Property="Opacity" Value="0.7"/>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Opacity" Value="1"/>
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                    
+                                                    <Border CornerRadius="20" Height="40" Width="{Binding CompletedButton.Width}" Background="Gray">
+                                                        <TextBlock
+                                                            Text="🗓️" Foreground="Yellow">
+                                                        </TextBlock>
+                                                    </Border>
                                                 </Button>
+                                                
                                                 <Button Width="40" Height="40" 
                                                         Background="Transparent" 
                                                         BorderThickness="0" 
                                                         Cursor="Hand"
-                                                        Grid.Column="4"
-                                                        Command="{Binding MyCommand}">
+                                                        Grid.Column="8"
+                                                        Template="{StaticResource FlatButtonTemplate}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Opacity" Value="0.7"/>
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Opacity" Value="1"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
                                                     <Image Source="/Assets/payButton.png" Stretch="Uniform"/>
                                                 </Button>
                                             </Grid>
