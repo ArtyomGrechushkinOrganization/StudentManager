@@ -131,13 +131,13 @@
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="10"/>
                                                     <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="5"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="{Binding CompletedButton.Width}"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
@@ -145,7 +145,7 @@
                                                 <TextBlock Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="2"/>
                                                 <TextBlock Text="{Binding LessonTimeString}" VerticalAlignment="Center" Grid.Column="4"/>
 
-                                                <Button Width="40" Height="40"
+                                                <Button Width="47" Height="40"
                                                         Background="Transparent"
                                                         BorderThickness="0"
                                                         Cursor="Hand"
@@ -162,11 +162,14 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Button.Style>
-                                                    <TextBlock
-                                                        Text="❌" Foreground="Azure">
-                                                        
-                                                    </TextBlock>
-                                                    <!--<Image Source="/Assets/closeButton.png" Stretch="Uniform"/>-->
+                                                    <Border CornerRadius="20" Height="40" Width="40" Background="Red">
+                                                        <TextBlock
+                                                            VerticalAlignment="Center"
+                                                            HorizontalAlignment="Center"    
+                                                            Grid.Column="0"                                                            
+                                                            Text="❌" FontSize="16" Foreground="White">
+                                                        </TextBlock>
+                                                    </Border>
                                                 </Button>
                                                 
                                                 <Button Width="80" Height="40" 
@@ -174,6 +177,7 @@
                                                         BorderThickness="0" 
                                                         Cursor="Hand"
                                                         Grid.Column="7"
+                                                        HorizontalAlignment="Center"
                                                         Command="{Binding CompletedButton.ClickCommand}"
                                                         Template="{StaticResource FlatButtonTemplate}">
 
@@ -197,14 +201,34 @@
                                                         </Style>
                                                     </Button.Style>
                                                     
-                                                    <Border CornerRadius="20" Height="40" Width="{Binding CompletedButton.Width}" Background="Gray">
-                                                        <TextBlock
-                                                            Text="🗓️" Foreground="Yellow">
-                                                        </TextBlock>
+                                                    <Border CornerRadius="20" Height="40" Width="{Binding CompletedButton.Width}" Background="{Binding CompletedButton.Background}"
+                                                            BorderBrush="Yellow" BorderThickness="2">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="{Binding CompletedButton.Distance}"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock
+                                                                FontSize="18"
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Left"
+                                                                Margin="{Binding CompletedButton.Margin}"
+                                                                Grid.Column="0"
+                                                                Text="🗓️" Foreground="Yellow">
+                                                            </TextBlock>
+                                                            <TextBlock
+                                                                FontSize="13.5"
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Left"
+                                                                Grid.Column="2"
+                                                                Text="Провёл" Foreground="Yellow">
+                                                            </TextBlock>
+                                                        </Grid>
                                                     </Border>
                                                 </Button>
                                                 
-                                                <Button Width="40" Height="40" 
+                                                <Button Width="46" Height="40" 
                                                         Background="Transparent" 
                                                         BorderThickness="0" 
                                                         Cursor="Hand"
@@ -220,7 +244,15 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Button.Style>
-                                                    <Image Source="/Assets/payButton.png" Stretch="Uniform"/>
+                                                    <Border CornerRadius="20" Height="40" Width="40" Background="Green">
+                                                        <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Center"  
+                                                                Margin="0,0,0,10"
+                                                                Grid.Column="0"                                                            
+                                                                Text="💳" FontSize="21" Foreground="White">
+                                                        </TextBlock>
+                                                    </Border>
                                                 </Button>
                                             </Grid>
                                         </DataTemplate>
