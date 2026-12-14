@@ -1,0 +1,60 @@
+﻿<Window x:Class="Client.MainMenu"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:Client"
+        mc:Ignorable="d"
+        Title="MainMenu" Height="450" Width="800">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="80"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#041529" BorderThickness="2" BorderBrush="#CB161616" Width="80">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="20" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Button Grid.Row="1" Width="40" HorizontalAlignment="Center"></Button>
+                <Button Grid.Row="3" Width="40"></Button>
+                <Button Grid.Row="5" Width="40"></Button>
+
+                <Grid Grid.Row="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="5" />
+                        <RowDefinition Height="10" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Line X1="10" X2="65" Stroke="White" HorizontalAlignment="Left" />
+                    <ListView Grid.Row="2" ItemsSource="{Binding CollectionCheck}" Background="Transparent" HorizontalContentAlignment="Center" BorderThickness="0">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+
+                                <Button Margin="0,0,0,10" Width="60" Background="Transparent" BorderThickness="0"
+                                        Padding="0">
+                                    <Border HorizontalAlignment="Center" Width="58" Height="58" Background="AliceBlue"
+                                            CornerRadius="30">
+
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Grid>
+        </Border>
+        <Border Grid.Column="1" Background="#041428"></Border>
+    </Grid>
+</Window>
