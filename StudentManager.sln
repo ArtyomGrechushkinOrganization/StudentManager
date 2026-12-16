@@ -6,6 +6,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Database", "Database\Databa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Controllers", "Controllers\Controllers.csproj", "{77CB5BBB-0389-46B7-939D-9DD3320C136A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Contracts", "Contracts\Contracts.csproj", "{95859D6C-6AC0-46AD-8102-987936A2FFBE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{386FB9D9-5554-47E0-9FA1-99ECAC525BCE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +28,13 @@ Global
 		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{77CB5BBB-0389-46B7-939D-9DD3320C136A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95859D6C-6AC0-46AD-8102-987936A2FFBE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95859D6C-6AC0-46AD-8102-987936A2FFBE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95859D6C-6AC0-46AD-8102-987936A2FFBE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95859D6C-6AC0-46AD-8102-987936A2FFBE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{386FB9D9-5554-47E0-9FA1-99ECAC525BCE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{386FB9D9-5554-47E0-9FA1-99ECAC525BCE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{386FB9D9-5554-47E0-9FA1-99ECAC525BCE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{386FB9D9-5554-47E0-9FA1-99ECAC525BCE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

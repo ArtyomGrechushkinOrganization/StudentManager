@@ -1,3 +1,4 @@
+using Contracts.StudentController.Responses;
 using Controllers.Models;
 using Database.Data;
 using Database.Models;
@@ -43,7 +44,7 @@ public class StudentsController: ControllerBase
     
     //создание ученика
     [HttpPost]
-    public async Task<ActionResult<Student>> Create(CreateStudentRequest request)
+    public async Task<ActionResult<CreateStudentResponse>> Create(CreateStudentRequest request)
     {
         if (request.FindWord != null)
         {
@@ -80,7 +81,19 @@ public class StudentsController: ControllerBase
         
         await _context.FindWords.AddAsync(findWord);
         await _context.SaveChangesAsync();
-        return Ok(student);
+
+        var response = new CreateStudentResponse
+        {
+            Id = student.Id,
+            Name = student.Name,
+            CurrentPrice = student.CurrentPrice,
+            FindWords = new FindWordResponse
+            {
+                Id = findWord.Id,
+                StudentId = findWord.StudentId
+            }
+        };
+        return Ok(response);
     }
     
 }

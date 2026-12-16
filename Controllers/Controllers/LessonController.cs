@@ -1,5 +1,7 @@
+using Contracts.LessonControllers.Responses;
 using Controllers.Models;
 using Database.Data;
+using Database.Enums;
 using Database.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,16 +30,26 @@ public class LessonController: ControllerBase
     
     //получение урока из PostgreSQL
     [HttpGet("{id}")]
-    public async Task<ActionResult<Lesson>> GetById(Guid id)
+    public async Task<ActionResult<GetByIdResponse>> GetById(UpdateLessonRequest request)
     {
-        var lesson = await _context.Lessons.FirstOrDefaultAsync(m => m.Id == id);
-
+        var lesson = await _context.Lessons.FirstOrDefaultAsync(m => m.Id == request.Id);
+        
         if (lesson == null)
         {
             return NotFound();
         }
-        else
-            return Ok(lesson);
+        var response = new GetByIdResponse
+        {
+            Id = lesson.Id,
+            StudentId = lesson.StudentId,
+            Price = lesson.Price,
+            Status = lesson.Status,
+            CreatedAt = lesson.CreatedAt,
+            StartedAt = lesson.StartedAt,
+            EndAt = lesson.EndAt,
+            HtmlLink = lesson.HtmlLink
+        };
+         return Ok(response);
     }
 
     [HttpPut()]
