@@ -21,11 +21,19 @@ public class StudentsController: ControllerBase
     
     //получение списка всех учеников из PostgreSQL
     [HttpGet]
-    public async Task<ActionResult<List<Student>>> GetAll()
+    public async Task<ActionResult<GetStudentsResponse>> GetAll()
     {
-        var students = await _context.Students.ToListAsync();
-
-        return Ok(students);
+        var students = await _context.Students.Select(student => new StudentItem()
+        {
+            Id = student.Id,
+            Name = student.Name,
+            CurrentPrice = student.CurrentPrice
+        }).ToListAsync();
+        var response = new GetStudentsResponse()
+        {
+            StudentItems =  students
+        };
+        return Ok(response);
     }
     
     //получение ученика из PostgreSQL
@@ -87,7 +95,7 @@ public class StudentsController: ControllerBase
             Id = student.Id,
             Name = student.Name,
             CurrentPrice = student.CurrentPrice,
-            FindWords = new FindWordResponse
+            FindWord = new FindWordResponse
             {
                 Id = findWord.Id,
                 StudentId = findWord.StudentId

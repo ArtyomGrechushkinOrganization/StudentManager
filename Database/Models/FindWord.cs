@@ -4,6 +4,6 @@
     {
         public string Id { get; set; }
         public int StudentId { get; set; }
-        public Student Student { get; set; } = null!;
+        public Student Student { get; set; }
     }
 }
