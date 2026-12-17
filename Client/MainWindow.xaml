@@ -12,7 +12,7 @@
         Background="Transparent"
         ResizeMode="NoResize"          
 
-        Title="MainWindow" Height="225" Width="333">
+        Title="MainWindow" Height="225" Width="420">
 
     <Window.Resources>
         <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
@@ -136,23 +136,36 @@
                                                     <ColumnDefinition Width="5"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="{Binding CancelButton.Width}"/>
+                                                    <ColumnDefinition Width="5"/>
                                                     <ColumnDefinition Width="{Binding CompletedButton.Width}"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="5"/>
+                                                    <ColumnDefinition Width="{Binding PaidButton.Width}"/>
                                                 </Grid.ColumnDefinitions>
                                                 <Image Source="{Binding IconStudent}" Stretch="Uniform" Grid.Column="0"/>
                                                 <TextBlock Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="2"/>
                                                 <TextBlock Text="{Binding LessonTimeString}" VerticalAlignment="Center" Grid.Column="4"/>
 
-                                                <Button Width="47" Height="40"
+                                                <!-- Кнопка отмена занятия -->
+                                                <Button Width="90" Height="40"
                                                         Background="Transparent"
                                                         BorderThickness="0"
                                                         Cursor="Hand"
                                                         Grid.Column="6"
+                                                        HorizontalAlignment="Center"
                                                         Command="{Binding MyCommand}"
                                                         Template="{StaticResource FlatButtonTemplate}">
-                                                        <Button.Style>
+                                                    
+                                                    <i:Interaction.Triggers>
+                                                        <i:EventTrigger EventName="MouseEnter">
+                                                            <i:InvokeCommandAction Command="{Binding CancelButton.EnterCommand}"/>
+                                                        </i:EventTrigger>
+                                                        <i:EventTrigger EventName="MouseLeave">
+                                                            <i:InvokeCommandAction Command="{Binding CancelButton.ExitCommand}"/>
+                                                        </i:EventTrigger>
+                                                    </i:Interaction.Triggers>
+
+                                                    <Button.Style>
                                                             <Style TargetType="Button">
                                                                 <Setter Property="Opacity" Value="0.7"/>
                                                                 <Style.Triggers>
@@ -162,21 +175,39 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Button.Style>
-                                                    <Border CornerRadius="20" Height="40" Width="40" Background="Red">
-                                                        <TextBlock
-                                                            VerticalAlignment="Center"
-                                                            HorizontalAlignment="Center"    
-                                                            Grid.Column="0"                                                            
-                                                            Text="❌" FontSize="16" Foreground="White">
-                                                        </TextBlock>
+                                                    <Border CornerRadius="20" Height="40" Width="{Binding CancelButton.Width}" Background="{Binding CancelButton.Background}"
+                                                            BorderBrush="Red" BorderThickness="2">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="{Binding CancelButton.Distance}"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock                                                                                                                                
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Left"
+                                                                Margin="{Binding CancelButton.Margin}"
+                                                                Grid.Column="0"                                                          
+                                                                Text="❌" FontSize="18" Foreground="White">
+                                                            </TextBlock>
+                                                            <TextBlock
+                                                                FontSize="13.5"
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Left"
+                                                                Grid.Column="2"
+                                                                Text="Отменил" Foreground="White">
+                                                            </TextBlock>
+                                                        </Grid>
+
                                                     </Border>
                                                 </Button>
-                                                
-                                                <Button Width="80" Height="40" 
+
+                                                <!-- Кнопка провёл занятие -->
+                                                <Button Width="90" Height="40" 
                                                         Background="Transparent" 
                                                         BorderThickness="0" 
                                                         Cursor="Hand"
-                                                        Grid.Column="7"
+                                                        Grid.Column="8"
                                                         HorizontalAlignment="Center"
                                                         Command="{Binding CompletedButton.ClickCommand}"
                                                         Template="{StaticResource FlatButtonTemplate}">
@@ -200,7 +231,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Button.Style>
-                                                    
+
                                                     <Border CornerRadius="20" Height="40" Width="{Binding CompletedButton.Width}" Background="{Binding CompletedButton.Background}"
                                                             BorderBrush="Yellow" BorderThickness="2">
                                                         <Grid>
@@ -227,14 +258,27 @@
                                                         </Grid>
                                                     </Border>
                                                 </Button>
-                                                
-                                                <Button Width="46" Height="40" 
+
+                                                <!-- Кнопка оплаты занятия -->
+                                                <Button Width="110" Height="40" 
                                                         Background="Transparent" 
                                                         BorderThickness="0" 
                                                         Cursor="Hand"
-                                                        Grid.Column="8"
+                                                        Grid.Column="10"
+                                                        HorizontalAlignment="Center"
+                                                        Command="{Binding CompletedButton.ClickCommand}"
                                                         Template="{StaticResource FlatButtonTemplate}">
-                                                        <Button.Style>
+
+                                                    <i:Interaction.Triggers>
+                                                        <i:EventTrigger EventName="MouseEnter">
+                                                            <i:InvokeCommandAction Command="{Binding PaidButton.EnterCommand}"/>
+                                                        </i:EventTrigger>
+                                                        <i:EventTrigger EventName="MouseLeave">
+                                                            <i:InvokeCommandAction Command="{Binding PaidButton.ExitCommand}"/>
+                                                        </i:EventTrigger>
+                                                    </i:Interaction.Triggers>
+
+                                                    <Button.Style>
                                                             <Style TargetType="Button">
                                                                 <Setter Property="Opacity" Value="0.7"/>
                                                                 <Style.Triggers>
@@ -244,14 +288,30 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Button.Style>
-                                                    <Border CornerRadius="20" Height="40" Width="40" Background="Green">
-                                                        <TextBlock
+                                                    <Border CornerRadius="20" Height="40"  Width="{Binding PaidButton.Width}" Background="{Binding PaidButton.Background}"
+                                                            BorderBrush="Green" BorderThickness="2">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="{Binding CompletedButton.Distance}"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock
                                                                 VerticalAlignment="Center"
-                                                                HorizontalAlignment="Center"  
-                                                                Margin="0,0,0,10"
+                                                                HorizontalAlignment="Left"  
+                                                                Margin="{Binding PaidButton.Margin}"
                                                                 Grid.Column="0"                                                            
                                                                 Text="💳" FontSize="21" Foreground="White">
-                                                        </TextBlock>
+                                                            </TextBlock>
+                                                            <TextBlock
+                                                                FontSize="13.5"
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Left"
+                                                                Grid.Column="2"
+                                                                Text="Оплачено" Foreground="White">
+                                                            </TextBlock>
+                                                        </Grid>
+
                                                     </Border>
                                                 </Button>
                                             </Grid>
