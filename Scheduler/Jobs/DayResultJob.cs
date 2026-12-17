@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Contracts.DayResults;
+using Scheduler.Interfaces;
 using Scheduler.JobsOptions;
 
 namespace Scheduler.Jobs

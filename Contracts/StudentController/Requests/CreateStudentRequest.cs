@@ -1,6 +1,4 @@
-using Database.Models;
-
-namespace Controllers.Models;
+namespace Contracts.StudentController.Requests;
 
 public class CreateStudentRequest
 {

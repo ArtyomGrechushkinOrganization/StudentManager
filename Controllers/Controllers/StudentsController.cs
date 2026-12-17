@@ -1,5 +1,5 @@
+using Contracts.StudentController.Requests;
 using Contracts.StudentController.Responses;
-using Controllers.Models;
 using Database.Data;
 using Database.Models;
 using Microsoft.AspNetCore.Mvc;

@@ -1,6 +1,6 @@
 using Database.Enums;
 
-namespace Controllers.Models;
+namespace Contracts.LessonControllers.Requests;
 
 public class UpdateLessonRequest
 {

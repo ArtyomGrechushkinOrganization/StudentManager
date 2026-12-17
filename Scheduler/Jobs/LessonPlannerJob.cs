@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Scheduler.JobsOptions;
 using System.Globalization;
 using System.Net.Http.Json;
+using Scheduler.Interfaces;
 
 namespace Scheduler.Jobs
 {

@@ -1,0 +1,83 @@
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Input;
+using Client.Controls.Menu;
+
+namespace Client.Views;
+
+public partial class Menu : Window, INotifyPropertyChanged
+{
+    public ObservableCollection<UserButton> CollectionCheck { get; set; }
+    public ICommand StudentsCommand { get; set; }
+    public ICommand AnalyticsCommand { get; set; }
+    public ICommand TaxesCommand { get; set; }
+
+    public object CurrentView
+    {
+        get => field;
+        set
+        {
+            field = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public Menu()
+    {
+        InitializeComponent();
+        StudentsCommand = new RelayCommand(_ => CurrentView = new StudentsView());
+        AnalyticsCommand = new RelayCommand(_ => CurrentView = new AnalyticsView());
+        TaxesCommand = new RelayCommand(_ => CurrentView = new TaxesView());
+
+        CollectionCheck = new ObservableCollection<UserButton>
+        {
+            new UserButton
+            {
+                Id = 0,
+                Name = "User",
+                CloseCommand = new RelayCommand(id => CloseTab((int)id)),
+                OpenCommand = new RelayCommand(id => OpenTab((int)id))
+            },
+            new UserButton()
+            {
+                Id = 2,
+                Name = "Artyom",
+                CloseCommand = new RelayCommand(id => CloseTab((int)id)),
+                OpenCommand = new RelayCommand(id => OpenTab((int)id))
+            },
+        };
+        DataContext = this;
+    }
+
+    public void CloseTab(int id)
+    {
+        var item = CollectionCheck.FirstOrDefault(b => b.Id == id);
+
+        if (item != null)
+        {
+            CollectionCheck.Remove(item);
+        }
+    }
+
+    public void OpenTab(int id)
+    {
+        Console.WriteLine("Открывается вкладка пользователя " + id);
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+}

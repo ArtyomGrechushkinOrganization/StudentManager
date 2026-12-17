@@ -1,5 +1,5 @@
+using Contracts.LessonControllers.Requests;
 using Contracts.LessonControllers.Responses;
-using Controllers.Models;
 using Database.Data;
 using Database.Enums;
 using Database.Models;
@@ -52,7 +52,7 @@ public class LessonController: ControllerBase
          return Ok(response);
     }
 
-    [HttpPut()]
+    [HttpPut]
     public async Task<ActionResult<Lesson>> Update(UpdateLessonRequest request)
     {
 
