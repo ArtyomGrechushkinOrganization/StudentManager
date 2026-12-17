@@ -74,7 +74,7 @@
                 <ListView Height="175" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" 
                           ItemsSource="{Binding LessonsDays}"
                           Background="Transparent" 
-                          BorderThickness="0">  
+                          BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" >  
 
                     <!-- Делаем фон скролла прозрачным -->
                     <ListView.Resources>
@@ -179,11 +179,11 @@
                                                             BorderBrush="Red" BorderThickness="2">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="25"/>
                                                                 <ColumnDefinition Width="{Binding CancelButton.Distance}"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <TextBlock                                                                                                                                
+                                                            <TextBlock                      
                                                                 VerticalAlignment="Center"
                                                                 HorizontalAlignment="Left"
                                                                 Margin="{Binding CancelButton.Margin}"
@@ -194,6 +194,7 @@
                                                                 FontSize="13.5"
                                                                 VerticalAlignment="Center"
                                                                 HorizontalAlignment="Left"
+                                                                Margin="-9.5,-2.5,0,0"
                                                                 Grid.Column="2"
                                                                 Text="Отменил" Foreground="White">
                                                             </TextBlock>
@@ -252,6 +253,7 @@
                                                                 FontSize="13.5"
                                                                 VerticalAlignment="Center"
                                                                 HorizontalAlignment="Left"
+                                                                Margin="-9.5,-1.5,0,0"
                                                                 Grid.Column="2"
                                                                 Text="Провёл" Foreground="Yellow">
                                                             </TextBlock>
@@ -266,7 +268,7 @@
                                                         Cursor="Hand"
                                                         Grid.Column="10"
                                                         HorizontalAlignment="Center"
-                                                        Command="{Binding CompletedButton.ClickCommand}"
+                                                        Command="{Binding PaidButton.ClickCommand}"
                                                         Template="{StaticResource FlatButtonTemplate}">
 
                                                     <i:Interaction.Triggers>
@@ -293,7 +295,7 @@
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="{Binding CompletedButton.Distance}"/>
+                                                                <ColumnDefinition Width="{Binding PaidButton.Distance}"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
                                                             <TextBlock
@@ -307,6 +309,7 @@
                                                                 FontSize="13.5"
                                                                 VerticalAlignment="Center"
                                                                 HorizontalAlignment="Left"
+                                                                Margin="-9.5,-1,0,0"
                                                                 Grid.Column="2"
                                                                 Text="Оплачено" Foreground="White">
                                                             </TextBlock>

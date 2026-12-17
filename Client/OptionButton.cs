@@ -1,35 +1,44 @@
-﻿using System;
-using System.ComponentModel;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
+using Client.Extensions;
 
 namespace Client
 {
     public class OptionButton : INotifyPropertyChanged
     {
         public bool IsPressed { get; set; }
+
         public double Width
         {
-            get => field;
-            set { field = value; OnPropertyChanged(nameof(Width)); }
-        } = 40;
+            get;
+            set
+            { field = value; OnPropertyChanged(nameof(Width)); }
+        } = 90;
+
         public double Distance
         {
-            get => field;
-            set { field = value; OnPropertyChanged(nameof(Distance)); }
-        } = 4;
+            get;
+            set
+            { field = value; OnPropertyChanged(nameof(Distance)); }
+        }
+
         public Thickness Margin
         {
-            get => field;
-            set { field = value; OnPropertyChanged(nameof(Margin)); }
-        } = new Thickness(6.4, -4, 0, 0);
-        public Thickness StandartMargin
-        {
-            get => field;
+            get;
+            set
+            { field = value; OnPropertyChanged(nameof(Margin)); }
         }
+
+        public Thickness DecreasedMargin { get; }
+        public Thickness IncreasedMargin { get; }
+        
+        public double DecreasedDistance { get; }
+        public double IncreasedDistance { get; }
+        
+        public double DecreasedWidth { get; }
+        public double IncreasedWidth { get; }
+
         public System.Windows.Media.Brush Background
         {
             get => field;
@@ -40,11 +49,18 @@ namespace Client
         public ICommand ExitCommand { get; set; }
         public event PropertyChangedEventHandler? PropertyChanged;
         private CancellationTokenSource? _animationToken;
-        public OptionButton(System.Windows.Media.Brush background, Thickness margin)
+        public OptionButton(System.Windows.Media.Brush background, Thickness decreasedMargin, Thickness increasedMargin, double decreasedDistance, double increasedDistance, double decreasedWidth, double increasedWidth)
         {
-            Margin = margin;
+            Distance = decreasedDistance;
+            Margin = decreasedMargin;
+            Width = decreasedWidth;
             Background = background;
-            StandartMargin = Margin;
+            DecreasedMargin = decreasedMargin;
+            IncreasedMargin = increasedMargin;
+            IncreasedDistance = increasedDistance;
+            DecreasedWidth = decreasedWidth;
+            IncreasedWidth = increasedWidth;
+            DecreasedDistance = decreasedDistance;
             ClickCommand = new RelayCommand(_ => IncreaseButton());
             EnterCommand = new RelayCommand(_ => IncreaseButton());
             ExitCommand = new RelayCommand(_ => DecreaseButton());
@@ -56,13 +72,17 @@ namespace Client
             var token = _animationToken.Token;
             try
             {
-                while (Width < 91 || Distance > 0 || Margin.Left > 2)
+                var currentTime = 0f;
+                var startWidth = Width;
+                var startDistance = Distance;
+                var startMargin = Margin;
+                while (currentTime < 1)
                 {
-                    if (Width < 91) Width++;
-                    if (Distance > 0) Distance--;
-                    if (Margin.Left > 2)
-                        Margin = new Thickness(Margin.Left - 0.2, StandartMargin.Top, 0, 0);
+                    currentTime += 5 / 100f;
 
+                    Width = CommonExtensions.Lerp(startWidth, IncreasedWidth, currentTime);
+                    Distance = CommonExtensions.Lerp(startDistance, IncreasedDistance, currentTime);
+                    Margin = CommonExtensions.Lerp(startMargin, IncreasedMargin, currentTime);
                     await Task.Delay(1, token);
                 }
             }
@@ -75,13 +95,17 @@ namespace Client
             var token = _animationToken.Token;
             try
             {
-                while (Width > 39 || Distance < 5 || Margin.Left < StandartMargin.Left)
+                var currentTime = 0f;
+                var startWidth = Width;
+                var startDistance = Distance;
+                var startMargin = Margin;
+                while (currentTime < 1)
                 {
-                    if (Width > 39) Width--;
-                    if (Distance < 5) Distance++;
-                    if (Margin.Left < StandartMargin.Left)
-                        Margin = new Thickness(Margin.Left + 0.2, StandartMargin.Top, 0, 0);
+                    currentTime += 5 / 100f;
 
+                    Width = CommonExtensions.Lerp(startWidth, DecreasedWidth, currentTime);
+                    Distance = CommonExtensions.Lerp(startDistance, DecreasedDistance, currentTime);
+                    Margin = CommonExtensions.Lerp(startMargin, DecreasedMargin, currentTime);
                     await Task.Delay(1, token);
                 }
             }

@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Text;
-using System.Windows;
-using System.Windows.Input;
+﻿using System.ComponentModel;
 using System.Windows.Media;
+using System.Windows;
 
 namespace Client
 {
@@ -14,9 +8,9 @@ namespace Client
     {
         public bool IsHuman { get; set; } = false;
         public string StudentName { get; set; }
-        public OptionButton CancelButton { get; set; } = new OptionButton(new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 97, 97)), new Thickness(6.4, -4, 0, 0));
-        public OptionButton CompletedButton { get; set; } = new OptionButton(new SolidColorBrush(System.Windows.Media.Color.FromRgb(184, 134, 11)), new Thickness(6.4, -4, 0, 0));
-        public OptionButton PaidButton { get; set; } = new OptionButton(new SolidColorBrush(System.Windows.Media.Color.FromRgb(91, 230, 79)), new Thickness(4, -8, 0, 0));
+        public OptionButton CancelButton { get; } = new(new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 97, 97)), new Thickness(6, -4, 0, 0), new Thickness(2, -4, 0, 0), 20, 10, 40, 90);
+        public OptionButton CompletedButton { get; } = new(new SolidColorBrush(System.Windows.Media.Color.FromRgb(184, 134, 11)), new Thickness(7.5, -3.5, 0, 0) ,new Thickness(6, -5, 0, 0), 20,12, 40,90 );
+        public OptionButton PaidButton { get; } = new(new SolidColorBrush(System.Windows.Media.Color.FromRgb(91, 230, 79)), new Thickness(4, -4, 0, 0), new Thickness(6, -3.5, 0, 0), 20,12, 40, 110);
         public DateTime LessonTime { get; set; }
         public string LessonTimeString => LessonTime.ToShortTimeString();
         public bool IsCompleted { get; set; } // Сюда же можно добавить статусы для кнопок 
