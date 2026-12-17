@@ -1,4 +1,4 @@
-﻿<Window x:Class="Client.MainWindow"
+﻿<Window x:Class="Client.DayResultView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,10 +9,12 @@
         mc:Ignorable="d"
         WindowStyle="None"
         AllowsTransparency="True"
+        SizeToContent="Height"
+        MaxHeight="500"
         Background="Transparent"
         ResizeMode="NoResize"          
-
-        Title="MainWindow" Height="225" Width="420">
+        Title="MainWindow"
+        Width="420">
 
     <Window.Resources>
         <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
@@ -28,53 +30,46 @@
         </ControlTemplate>
     </Window.Resources>
     <Grid>
-        <Border CornerRadius="16" 
-                Background="#14223B">
+        <Border CornerRadius="16" Background="#14223B">
             <Grid>
                 <Grid.OpacityMask>
                     <VisualBrush>
                         <VisualBrush.Visual>
-                            <Border Background="Black"
-                                    CornerRadius="16"
+                            <Border Background="Black" CornerRadius="16"
                                     Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}"
                                     Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}"/>
                         </VisualBrush.Visual>
                     </VisualBrush>
                 </Grid.OpacityMask>
-                
-                <Image Source="/Assets/background2.png" 
-                       Stretch="UniformToFill" 
-                       VerticalAlignment="Bottom" 
-                       Height="175" 
-                       Opacity="0.5"/>
-                
-                <Grid Height="50" VerticalAlignment="Top">
-                    <Image Source="/Assets/background1.png" Stretch="UniformToFill" />
-                    <Viewbox Stretch="Fill">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="40"/>
-                                <ColumnDefinition Width="200"/>
-                                <ColumnDefinition Width="30"/>
-                                <ColumnDefinition Width="50"/>
-                            </Grid.ColumnDefinitions>
 
-                            <Button Content="Х" 
-                                    Grid.Column="3"                        
-                                    FontSize="35"                        
-                                    Foreground="Gray"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Cursor="Hand" 
-                                    Command="{Binding CloseCommand}"/>
-                        </Grid>
-                    </Viewbox>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="50"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="50"/>
+                </Grid.RowDefinitions>
+
+                <!-- Фон на всю площадь -->
+                <Image Grid.RowSpan="2" Source="/Assets/background2.png"
+                       Stretch="UniformToFill" VerticalAlignment="Bottom" Opacity="0.5"/>
+
+                <!-- Шапка -->
+                <Grid Grid.Row="0">
+                    <Image Source="/Assets/background1.png" Stretch="UniformToFill"/>
+                    <Image HorizontalAlignment="Left" Height="32" Margin="19,0,0,0"
+                           VerticalAlignment="Center" Width="29"
+                           Source="pack://application:,,,/Assets/ss.png"/>
+                    <Label Content="Проведённые уроки:" FontSize="17" Foreground="White"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" Margin="62,0,0,0"/>
+                    <Button Content="Х" FontSize="22" Foreground="Gray" Background="Transparent"
+                            BorderThickness="0" Cursor="Hand" Width="40"
+                            HorizontalAlignment="Right" Command="{Binding CloseCommand}"/>
                 </Grid>
 
-                <ListView Height="175" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" 
+                <ListView Grid.Row="1"
                           ItemsSource="{Binding LessonsDays}"
-                          Background="Transparent" 
-                          BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Hidden" >  
+                          Background="Transparent" BorderThickness="0"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
                     <!-- Делаем фон скролла прозрачным -->
                     <ListView.Resources>
@@ -325,15 +320,6 @@
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-
-                <!--<Viewbox Margin="0,50,0,0" Stretch="Fill" Panel.ZIndex="-1">
-                    <Image Source="/Assets/background2.png"/>
-                </Viewbox>-->
-
-                <Image HorizontalAlignment="Left" Height="32" Margin="19,4,0,0" VerticalAlignment="Top" Width="29"
-                       Source="pack://application:,,,/Assets/ss.png" RenderTransformOrigin="0.914,0.137"/>
-
-                <Label Content="Проведённые уроки:" FontSize="17" HorizontalAlignment="Left" Margin="62,8,0,0" VerticalAlignment="Top" Width="183" Foreground="White"/>
             </Grid>
         </Border>
     </Grid>
