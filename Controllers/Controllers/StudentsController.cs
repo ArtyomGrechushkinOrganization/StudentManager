@@ -112,7 +112,7 @@ public class StudentsController: ControllerBase
         var students = await _context.Students.Select(s => new StudentInfo { Id = s.Id, Name = s.Name, IsTemporary = s.IsTemporary}).ToListAsync();
         var lessonsUnpaid = await _context.Lessons.Where(l => l.Status == ELessonStatus.PaymentPending).GroupBy(l => l.StudentId).Select(g => new {StudentId = g.Key, Prices = g.Select(l => new { l.Price, l.Id}).ToList() }).ToDictionaryAsync(g => g.StudentId);
 
-        var recentLessons = await _context.Lessons.Where(l => l.StartedAt.Date > DateTime.Now.AddDays(-14)).Select(l => l.StudentId).ToListAsync();
+        var recentLessons = await _context.Lessons.Where(l => l.StartedAt.Date > DateTime.UtcNow.AddDays(-14)).Select(l => l.StudentId).ToListAsync();
 
         foreach (var student in students)
         {

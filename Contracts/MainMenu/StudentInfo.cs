@@ -9,6 +9,6 @@ namespace Contracts.MainMenu
         public string Name { get; set; }
         public bool IsTemporary { get; set; }
         public int Id { get; set; }
-        public List<string> Description { get; set; }
+        public List<string> Description { get; set; } = new List<string>();
     }
 }
