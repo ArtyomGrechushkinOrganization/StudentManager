@@ -1,3 +1,5 @@
+using Contracts.StudentController.Requests;
+using Contracts.StudentController.Responses;
 using Database.Data;
 using Database.Models;
 using Database.Enums;
@@ -21,11 +23,19 @@ public class StudentsController: ControllerBase
     
     //получение списка всех учеников из PostgreSQL
     [HttpGet]
-    public async Task<ActionResult<List<Student>>> GetAll()
+    public async Task<ActionResult<GetStudentsResponse>> GetAll()
     {
-        var students = await _context.Students.ToListAsync();
-
-        return Ok(students);
+        var students = await _context.Students.Select(student => new StudentItem()
+        {
+            Id = student.Id,
+            Name = student.Name,
+            CurrentPrice = student.CurrentPrice
+        }).ToListAsync();
+        var response = new GetStudentsResponse()
+        {
+            StudentItems =  students
+        };
+        return Ok(response);
     }
     
     //получение ученика из PostgreSQL
@@ -44,11 +54,56 @@ public class StudentsController: ControllerBase
     
     //создание ученика
     [HttpPost]
-    public async Task<ActionResult<Student>> Create(Student student)
+    public async Task<ActionResult<CreateStudentResponse>> Create(CreateStudentRequest request)
     {
-        _context.Students.Add(student);
+        if (request.FindWord != null)
+        {
+           var findWordBool = await _context.FindWords.AnyAsync(w => w.Id == request.FindWord);
+           if (findWordBool)
+           {
+               return Conflict("Такой псевдоним уже есть");
+           }
+        }
+        else
+        {
+            var findWordBool = await _context.FindWords.AnyAsync(w => w.Id == request.Name);
+            if (findWordBool)
+            {
+                return Conflict("Такое имя уже есть в псевдонимах");
+            }
+        }
+        
+        var student = new Student()
+        {
+            Name = request.Name,
+            CurrentPrice = request.CurrentPrice
+        };
+
+        await _context.Students.AddAsync(student);
         await _context.SaveChangesAsync();
-        return Ok(student);
+        
+        var findWord = new FindWord
+        {
+            //Id = request.FindWord != null ?request.FindWord:request.Name,
+            Id = request.FindWord ?? request.Name,
+            StudentId = student.Id
+        };
+        
+        await _context.FindWords.AddAsync(findWord);
+        await _context.SaveChangesAsync();
+
+        var response = new CreateStudentResponse
+        {
+            Id = student.Id,
+            Name = student.Name,
+            CurrentPrice = student.CurrentPrice,
+            FindWord = new FindWordResponse
+            {
+                Id = findWord.Id,
+                StudentId = findWord.StudentId
+            }
+        };
+        return Ok(response);
     }
 
     [HttpGet(nameof(GetStudentsForMainMenu))]

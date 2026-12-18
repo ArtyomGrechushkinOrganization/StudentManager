@@ -1,4 +1,6 @@
-﻿namespace Scheduler;
+﻿using Scheduler.Interfaces;
+
+namespace Scheduler;
 
 public sealed class JobScheduler : BackgroundService
 {
