@@ -263,12 +263,12 @@
                                                            VerticalAlignment="Center" Grid.Column="4"/>
 
                                                 <!-- Группа из трёх кнопок: слоты 40 px, зазор 4 px -->
-                                                <Grid Grid.Column="6" Width="128" Margin="0,0,8,0">
+                                                <Grid Grid.Column="6" Width="140" Margin="0,0,8,0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="4"/>
+                                                        <ColumnDefinition Width="10"/>
                                                         <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="4"/>
+                                                        <ColumnDefinition Width="10"/>
                                                         <ColumnDefinition Width="40"/>
                                                     </Grid.ColumnDefinitions>
 
