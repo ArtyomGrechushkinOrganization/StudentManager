@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:views="clr-namespace:Client.Views"
         d:DataContext="{d:DesignInstance Type=local:MainViewModel, IsDesignTimeCreatable=True}"
         mc:Ignorable="d"
         WindowStyle="None"
@@ -54,9 +55,13 @@
 
                 <Grid Grid.Row="0">
                     <Image Source="/Assets/background1.png" Stretch="UniformToFill"/>
-                    <Image HorizontalAlignment="Left" Height="32" Margin="19,0,0,0"
-                           VerticalAlignment="Center" Width="29"
-                           Source="pack://application:,,,/Assets/ss.png"/>
+                    <Rectangle HorizontalAlignment="Left" Height="32" Width="29" Margin="19,0,0,0"
+                               VerticalAlignment="Center"
+                               Fill="#78aafa">
+                        <Rectangle.OpacityMask>
+                            <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform"/>
+                        </Rectangle.OpacityMask>
+                    </Rectangle>
                     <Label Content="Проведённые уроки:" FontSize="17" Foreground="White"
                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="62,0,0,0"/>
                     <Button Content="Х" FontSize="22" Foreground="Gray" Background="Transparent"
@@ -96,8 +101,12 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Image HorizontalAlignment="Left" VerticalAlignment="Center" Height="32" Width="30"
-                                           Source="Assets/ss.png" Grid.Column="0"/>
+                                    
+                                    <Rectangle HorizontalAlignment="Left" VerticalAlignment="Center" Height="32" Width="30" Fill="#78aafa" Grid.Column="0">
+                                        <Rectangle.OpacityMask>
+                                            <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform"/>
+                                        </Rectangle.OpacityMask>
+                                    </Rectangle>
                                     <TextBlock Text="{Binding DateText}" Width="66" Foreground="White"
                                                Grid.Column="1" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding LessonCountText}" Width="66" Foreground="White"
@@ -132,7 +141,7 @@
                                                     <ColumnDefinition Width="{Binding PaidButton.Width}"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <Image Source="{Binding IconStudent}" Stretch="Uniform" Grid.Column="0"/>
+                                                <views:IconView Source="{Binding IconStudent}" Width="35" Height="35" CircleBrush="#263555" Grid.Column="0"/>
                                                 <TextBlock Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="2"/>
                                                 <TextBlock Text="{Binding LessonTimeString}" VerticalAlignment="Center" Grid.Column="4"/>
 

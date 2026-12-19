@@ -4,7 +4,7 @@ using System.Windows.Input;
 
 namespace Client.Controls.Menu;
 
-public class UserButton : INotifyPropertyChanged
+public class UserNavigationBarButton : INotifyPropertyChanged
 {
     public int Id { get; set; }
     public string Name { get; set; }

@@ -14,7 +14,7 @@ namespace Client
         public DateTime LessonTime { get; set; }
         public string LessonTimeString => LessonTime.ToShortTimeString();
         public bool IsCompleted { get; set; } // Сюда же можно добавить статусы для кнопок 
-        public string IconStudent => IsHuman ? "/Assets/humanIcon.png" : "/Assets/botIcon.png";
+        public string IconStudent => IsHuman ? "/Assets/HumanIcon.png" : "/Assets/RobotIcon.png";
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }

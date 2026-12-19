@@ -1,15 +1,18 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using Client.Controls.Menu;
+using Contracts.MainMenu;
 
 namespace Client.Views;
 
 public partial class Menu : Window, INotifyPropertyChanged
 {
-    public ObservableCollection<UserButton> CollectionCheck { get; set; }
+    public ObservableCollection<UserNavigationBarButton> CollectionCheck { get; set; }
     public ICommand StudentsCommand { get; set; }
     public ICommand AnalyticsCommand { get; set; }
     public ICommand TaxesCommand { get; set; }
@@ -31,16 +34,16 @@ public partial class Menu : Window, INotifyPropertyChanged
         AnalyticsCommand = new RelayCommand(_ => CurrentView = new AnalyticsView());
         TaxesCommand = new RelayCommand(_ => CurrentView = new TaxesView());
 
-        CollectionCheck = new ObservableCollection<UserButton>
+        CollectionCheck = new ObservableCollection<UserNavigationBarButton>
         {
-            new UserButton
+            new UserNavigationBarButton
             {
                 Id = 0,
                 Name = "User",
                 CloseCommand = new RelayCommand(id => CloseTab((int)id)),
                 OpenCommand = new RelayCommand(id => OpenTab((int)id))
             },
-            new UserButton()
+            new UserNavigationBarButton()
             {
                 Id = 2,
                 Name = "Artyom",

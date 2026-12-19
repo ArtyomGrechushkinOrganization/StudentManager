@@ -31,7 +31,7 @@ namespace Client
                 DateText = DateTime.UtcNow.AddDays(reward).ToShortDateString(),
                 LessonCountText = Random.Shared.Next(1, 100).ToString() + " урока",
                 Lessons = new ObservableCollection<StudentLesson>(Enumerable.Range(0, 3).Select(reward1 => new StudentLesson 
-                { StudentName = "Васян", LessonTime = DateTime.UtcNow, IsCompleted = true }))
+                { StudentName = "Васян", LessonTime = DateTime.UtcNow, IsCompleted = false }))
             }).ToList();
               LessonsDays = new ObservableCollection<DaySchedule>(tempLessonsDays);
         }

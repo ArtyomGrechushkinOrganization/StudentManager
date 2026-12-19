@@ -5,8 +5,34 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Client"
              mc:Ignorable="d"
-             d:DesignHeight="300" d:DesignWidth="300">
+             d:DesignHeight="300" d:DesignWidth="700">
     <Grid>
-        <Border Background="Aquamarine"></Border>
+        <Border Background="Blue">
+            <ListView ItemsSource="{Binding Users}" Background="Transparent">
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4" />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="4" Padding="3">
+                            <Button Width="100" Height="100" Padding="0"  Background="DarkBlue">
+                                <Grid>
+                                    <Image Source="/Assets/humanIcon.png" Width="70"/>
+                                    <TextBlock Text="👨‍🎓" Foreground="White" FontSize="40" HorizontalAlignment="Center"></TextBlock>
+                                    <TextBlock Text="{Binding Name}" Foreground="WhiteSmoke" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-5" />
+                                    <Button Width="30" Height="30" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,-30,-30" Background="Transparent" BorderBrush="Transparent">
+                                        <Border CornerRadius="30" Width="20" Height="20" Background="DodgerBlue">
+                                            <TextBlock Text="i" HorizontalAlignment="Center" Foreground="Wheat" FontSize="20" Margin="0,-4,0,0"></TextBlock>
+                                        </Border>
+                                    </Button>
+                                </Grid>
+                            </Button>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Border>
     </Grid>
 </UserControl>
