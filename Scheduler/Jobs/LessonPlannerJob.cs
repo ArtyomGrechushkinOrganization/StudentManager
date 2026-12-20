@@ -57,12 +57,7 @@ namespace Scheduler.Jobs
                 //client.BaseAddress = new Uri(finalUrl);
                 var googleLessons = await client.GetFromJsonAsync<ScheduleDayList>(finalUrl);
                 if (googleLessons == null) return;
-                await using var Db = new DataContext(dbOptions);
-
-                await Db.Lessons.ExecuteDeleteAsync();
-                await Db.Students.ExecuteDeleteAsync();
-                await Db.FindWords.ExecuteDeleteAsync();
-                await Db.SaveChangesAsync();
+                await using var Db = new DataContext(dbOptions);                
 
                 var lessons = await Db.Lessons.Where(l => l.EndAt> startAt && l.StartedAt < endAt).Select(l => new {l.Id, l.StartedAt, l.StudentId}).ToListAsync();
 

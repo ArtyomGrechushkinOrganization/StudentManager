@@ -1,6 +1,9 @@
-﻿using System.Windows;
+﻿using Contracts.DayResults;
+using Microsoft.AspNetCore.SignalR.Client;
+using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Client
 {
@@ -20,6 +23,7 @@ namespace Client
             mvm.OnClose += Close;
 
             SizeChanged += (_, __) => PositionWindow();
+            
         }
 
         private void PositionWindow()

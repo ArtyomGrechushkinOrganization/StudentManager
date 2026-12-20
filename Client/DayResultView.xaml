@@ -151,7 +151,6 @@
                                                         Cursor="Hand"
                                                         Grid.Column="6"
                                                         HorizontalAlignment="Center"
-                                                        Command="{Binding MyCommand}"
                                                         Template="{StaticResource FlatButtonTemplate}">
 
                                                     <i:Interaction.Triggers>

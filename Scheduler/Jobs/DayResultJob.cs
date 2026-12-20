@@ -32,7 +32,6 @@ namespace Scheduler.Jobs
 
             var minStartTime = DateTime.UtcNow - options.Value.StartOffset;
 
-
             lessons = await Db.Lessons.Where(l => minStartTime < l.StartedAt && l.Status == ELessonStatus.Planned && l.EndAt < DateTime.UtcNow).Select(l => new LessonResultModel { StartAt = l.StartedAt.Date, StudentId = l.StudentId, Id = l.Id }).AsNoTracking().ToListAsync();
 
             var studentsInfo = await Db.Students.Where(s => lessons.Select(l => l.StudentId).Contains(s.Id)).Select(s => new {s.Name, s.IsTemporary, s.Id}).ToDictionaryAsync(k => k.Id, v => v);
@@ -41,8 +40,7 @@ namespace Scheduler.Jobs
             {
                 lesson.Name = studentsInfo[lesson.StudentId].Name;
                 lesson.IsTemporary = studentsInfo[lesson.StudentId].IsTemporary;
-            }
-           
+            }           
 
             var lessonsByDay = lessons.GroupBy(l => l.StartAt.Date).Select(l => new DayResultItem { Day = l.Key, Lessons = l.ToList() }).OrderByDescending(l => l.Day).ToList();
 
