@@ -1,12 +1,15 @@
-﻿using System.Collections.ObjectModel;
+﻿using Client.Controls.Menu;
+using Contracts.DayResults;
+using Contracts.MainMenu;
+using Microsoft.AspNetCore.SignalR.Client;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
-using Client.Controls.Menu;
-using Contracts.MainMenu;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Client.Views;
 
@@ -33,6 +36,7 @@ public partial class Menu : Window, INotifyPropertyChanged
         StudentsCommand = new RelayCommand(_ => CurrentView = new StudentsView());
         AnalyticsCommand = new RelayCommand(_ => CurrentView = new AnalyticsView());
         TaxesCommand = new RelayCommand(_ => CurrentView = new TaxesView());
+        _ = InitializeSignalRAsync();
 
         CollectionCheck = new ObservableCollection<UserNavigationBarButton>
         {
@@ -52,6 +56,37 @@ public partial class Menu : Window, INotifyPropertyChanged
             },
         };
         DataContext = this;
+    }
+
+    private void OpenDayResults(DayResultMessage drm)
+    {
+        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        {
+            var child = new DayResultView()
+            {
+                Owner = this,
+                //DataContext = tempDataContext
+            };
+            //tempDataContext.OnSubmitData += (str1, str2, dat) =>
+            //{
+            //    vm.AddTask(str1, str2, dat);
+            //    child.Close();
+            //};
+            //tempDataContext.OnCancel += () =>
+            //{
+            //    child.Close();
+            //};
+            child.Show();
+        });
+    }
+    private async Task InitializeSignalRAsync()
+    {
+        var connection = new HubConnectionBuilder().WithUrl("http://localhost:5000/LessonHub").Build(); // адрес Hub, настроенный на сервере
+                                                                                                        // Зарегистрируйте метод, который будет вызываться сервером (имя метода должно совпадать с именем в SendAsync на сервере)
+        connection.On<DayResultMessage>("DayResultJob", OpenDayResults);
+        await connection.StartAsync();
+        // Отправка сообщения на сервер (если нужно)
+        // await connection.SendAsync("SendMessage", "ClientUser", "Hello");
     }
 
     public void CloseTab(int id)

@@ -25,22 +25,11 @@ namespace Client
         public Action OnClose;
         public MainViewModel() 
         {
-            InitializeLessonsDays();
-            CloseCommand = new RelayCommand(_ => CloseWindow());
-            _ = InitializeSignalRAsync();
+            CloseCommand = new RelayCommand(_ => CloseWindow());            
         }        
         private void CloseWindow()
         {
             OnClose.Invoke();
-        }
-        private async Task InitializeSignalRAsync()
-        {
-            var connection = new HubConnectionBuilder().WithUrl("http://localhost:5000/LessonHub").Build(); // адрес Hub, настроенный на сервере
-            // Зарегистрируйте метод, который будет вызываться сервером (имя метода должно совпадать с именем в SendAsync на сервере)
-            connection.On<DayResultMessage>("DayResultJob", HandleDayResult);
-            await connection.StartAsync();
-            // Отправка сообщения на сервер (если нужно)
-            // await connection.SendAsync("SendMessage", "ClientUser", "Hello");
         }
         private void HandleDayResult(DayResultMessage drm)
         {
@@ -63,16 +52,5 @@ namespace Client
         }
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        private void InitializeLessonsDays()
-        {
-            //List<DaySchedule> tempLessonsDays = Enumerable.Range(0, 2).Select(reward => new DaySchedule
-            //{
-            //    DateText = DateTime.UtcNow.AddDays(reward).ToShortDateString(),
-            //    LessonCountText = Random.Shared.Next(1, 100).ToString() + " урока",
-            //    Lessons = new ObservableCollection<StudentLesson>(Enumerable.Range(0, 3).Select(reward1 => new StudentLesson 
-            //    { StudentName = "Васян", LessonTime = DateTime.UtcNow, IsCompleted = false }))
-            //}).ToList();
-            //  LessonsDays = new ObservableCollection<DaySchedule>(tempLessonsDays);                            
-        }
     }
 }

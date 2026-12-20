@@ -4,7 +4,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Client"
-        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:views="clr-namespace:Client.Views"
         d:DataContext="{d:DesignInstance Type=local:MainViewModel, IsDesignTimeCreatable=True}"
         mc:Ignorable="d"
@@ -18,17 +17,133 @@
         Width="420">
 
     <Window.Resources>
-        <ControlTemplate x:Key="FlatButtonTemplate" TargetType="Button">
-            <Border Background="Transparent">
-                <ContentPresenter HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-            </Border>
+
+        <!-- Шаблон кнопки-«таблетки».
+             Content = иконка (эмодзи), Tag = подпись,
+             HorizontalContentAlignment = откуда раскрывается (Left / Center / Right),
+             Padding = смещение таблетки внутри «арены» (80 с якорной стороны). -->
+        <ControlTemplate x:Key="OptionPillTemplate" TargetType="Button">
+            <Grid Width="40" Height="40" Background="Transparent">
+
+                <!-- Арена шире слота, чтобы таблетка могла расти без обрезки -->
+                <Grid x:Name="arena" Margin="-80,0" IsHitTestVisible="False">
+                    <Border x:Name="pill"
+                            Width="40" Height="40"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            CornerRadius="20"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="2"
+                            ClipToBounds="True">
+                        <Grid x:Name="content" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid x:Name="iconHost" Grid.Column="0" Width="36">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  TextElement.FontSize="18"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Grid>
+
+                            <TextBlock x:Name="label"
+                                       Grid.Column="1"
+                                       Margin="0,0,12,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="13.5"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       Text="{TemplateBinding Tag}"
+                                       TextWrapping="NoWrap"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
             <ControlTemplate.Triggers>
+                <!-- Для правой кнопки: иконка справа, текст слева, таблетка растёт влево -->
+                <Trigger Property="HorizontalContentAlignment" Value="Right">
+                    <Setter TargetName="content" Property="HorizontalAlignment" Value="Right"/>
+                    <Setter TargetName="iconHost" Property="Grid.Column" Value="1"/>
+                    <Setter TargetName="label" Property="Grid.Column" Value="0"/>
+                    <Setter TargetName="label" Property="Margin" Value="12,0,0,0"/>
+                </Trigger>
+
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Panel.ZIndex" Value="10"/>
+                    <Setter Property="Opacity" Value="1"/>
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="pill"
+                                                 Storyboard.TargetProperty="Width"
+                                                 To="116" Duration="0:0:0.22">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="pill"
+                                                 Storyboard.TargetProperty="Width"
+                                                 To="40" Duration="0:0:0.18">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseOut"/>
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.ExitActions>
+                </Trigger>
+
                 <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Opacity" Value="0.3"/>
+                    <Setter TargetName="pill" Property="Opacity" Value="0.7"/>
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
+
+        <Style x:Key="OptionButtonBase" TargetType="Button">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Opacity" Value="0.75"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template" Value="{StaticResource OptionPillTemplate}"/>
+        </Style>
+
+        <!-- Красная: растёт вправо -->
+        <Style x:Key="CancelOptionStyle" TargetType="Button" BasedOn="{StaticResource OptionButtonBase}">
+            <Setter Property="Background" Value="#8E2B2B"/>
+            <Setter Property="BorderBrush" Value="#E53935"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="80,0,0,0"/>
+            <Setter Property="Tag" Value="Отменил"/>
+        </Style>
+
+        <!-- Жёлтая: растёт из центра -->
+        <Style x:Key="CompletedOptionStyle" TargetType="Button" BasedOn="{StaticResource OptionButtonBase}">
+            <Setter Property="Background" Value="#7A6A10"/>
+            <Setter Property="BorderBrush" Value="#F5D90A"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Tag" Value="Провёл"/>
+        </Style>
+
+        <!-- Зелёная: растёт влево -->
+        <Style x:Key="PaidOptionStyle" TargetType="Button" BasedOn="{StaticResource OptionButtonBase}">
+            <Setter Property="Background" Value="#2A7A32"/>
+            <Setter Property="BorderBrush" Value="#43C94F"/>
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+            <Setter Property="Padding" Value="0,0,80,0"/>
+            <Setter Property="Tag" Value="Оплачено"/>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -101,8 +216,9 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    
-                                    <Rectangle HorizontalAlignment="Left" VerticalAlignment="Center" Height="32" Width="30" Fill="#78aafa" Grid.Column="0">
+
+                                    <Rectangle HorizontalAlignment="Left" VerticalAlignment="Center"
+                                               Height="32" Width="30" Fill="#78aafa" Grid.Column="0">
                                         <Rectangle.OpacityMask>
                                             <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform"/>
                                         </Rectangle.OpacityMask>
@@ -126,7 +242,7 @@
 
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid HorizontalAlignment="Stretch">
+                                            <Grid HorizontalAlignment="Stretch" Height="40">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="10"/>
@@ -134,175 +250,43 @@
                                                     <ColumnDefinition Width="5"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="{Binding CancelButton.Width}"/>
-                                                    <ColumnDefinition Width="5"/>
-                                                    <ColumnDefinition Width="{Binding CompletedButton.Width}"/>
-                                                    <ColumnDefinition Width="5"/>
-                                                    <ColumnDefinition Width="{Binding PaidButton.Width}"/>
+                                                    <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <views:IconView Source="{Binding IconStudent}" Width="35" Height="35" CircleBrush="#263555" Grid.Column="0"/>
-                                                <TextBlock Text="{Binding StudentName}" VerticalAlignment="Center" Grid.Column="2"/>
-                                                <TextBlock Text="{Binding LessonTimeString}" VerticalAlignment="Center" Grid.Column="4"/>
+                                                <views:IconView Source="{Binding IconStudent}"
+                                                                Width="35" Height="35"
+                                                                CircleBrush="#263555"
+                                                                Grid.Column="0"/>
+                                                <TextBlock Text="{Binding StudentName}"
+                                                           VerticalAlignment="Center" Grid.Column="2"/>
+                                                <TextBlock Text="{Binding LessonTimeString}"
+                                                           VerticalAlignment="Center" Grid.Column="4"/>
 
-                                                <Button Width="90" Height="40"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Cursor="Hand"
-                                                        Grid.Column="6"
-                                                        HorizontalAlignment="Center"
-                                                        Template="{StaticResource FlatButtonTemplate}">
+                                                <!-- Группа из трёх кнопок: слоты 40 px, зазор 4 px -->
+                                                <Grid Grid.Column="6" Width="140" Margin="0,0,8,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="10"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="10"/>
+                                                        <ColumnDefinition Width="40"/>
+                                                    </Grid.ColumnDefinitions>
 
-                                                    <i:Interaction.Triggers>
-                                                        <i:EventTrigger EventName="MouseEnter">
-                                                            <i:InvokeCommandAction Command="{Binding CancelButton.EnterCommand}"/>
-                                                        </i:EventTrigger>
-                                                        <i:EventTrigger EventName="MouseLeave">
-                                                            <i:InvokeCommandAction Command="{Binding CancelButton.ExitCommand}"/>
-                                                        </i:EventTrigger>
-                                                    </i:Interaction.Triggers>
+                                                    <Button Grid.Column="0"
+                                                            Style="{StaticResource CancelOptionStyle}"
+                                                            Content="❌"
+                                                            Command="{Binding CancelButton.ClickCommand}"/>
 
-                                                    <Button.Style>
-                                                        <Style TargetType="Button">
-                                                            <Setter Property="Opacity" Value="0.7"/>
-                                                            <Style.Triggers>
-                                                                <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="Opacity" Value="1"/>
-                                                                </Trigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
+                                                    <Button Grid.Column="2"
+                                                            Style="{StaticResource CompletedOptionStyle}"
+                                                            Content="🗓️"
+                                                            Command="{Binding CompletedButton.ClickCommand}"/>
 
-                                                    <Border CornerRadius="20" Height="40" Width="{Binding CancelButton.Width}"
-                                                            Background="{Binding CancelButton.Background}"
-                                                            BorderBrush="Red" BorderThickness="2">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="25"/>
-                                                                <ColumnDefinition Width="{Binding CancelButton.Distance}"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Left"
-                                                                       Margin="{Binding CancelButton.Margin}"
-                                                                       Grid.Column="0"
-                                                                       Text="❌" FontSize="18" Foreground="White"/>
-                                                            <TextBlock FontSize="13.5"
-                                                                       VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Left"
-                                                                       Margin="-9.5,-2.5,0,0"
-                                                                       Grid.Column="2"
-                                                                       Text="Отменил" Foreground="White"/>
-                                                        </Grid>
-                                                    </Border>
-                                                </Button>
-
-                                                <Button Width="90" Height="40"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Cursor="Hand"
-                                                        Grid.Column="8"
-                                                        HorizontalAlignment="Center"
-                                                        Command="{Binding CompletedButton.ClickCommand}"
-                                                        Template="{StaticResource FlatButtonTemplate}">
-
-                                                    <i:Interaction.Triggers>
-                                                        <i:EventTrigger EventName="MouseEnter">
-                                                            <i:InvokeCommandAction Command="{Binding CompletedButton.EnterCommand}"/>
-                                                        </i:EventTrigger>
-                                                        <i:EventTrigger EventName="MouseLeave">
-                                                            <i:InvokeCommandAction Command="{Binding CompletedButton.ExitCommand}"/>
-                                                        </i:EventTrigger>
-                                                    </i:Interaction.Triggers>
-
-                                                    <Button.Style>
-                                                        <Style TargetType="Button">
-                                                            <Setter Property="Opacity" Value="0.7"/>
-                                                            <Style.Triggers>
-                                                                <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="Opacity" Value="1"/>
-                                                                </Trigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-
-                                                    <Border CornerRadius="20" Height="40" Width="{Binding CompletedButton.Width}"
-                                                            Background="{Binding CompletedButton.Background}"
-                                                            BorderBrush="Yellow" BorderThickness="2">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="{Binding CompletedButton.Distance}"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock FontSize="18"
-                                                                       VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Left"
-                                                                       Margin="{Binding CompletedButton.Margin}"
-                                                                       Grid.Column="0"
-                                                                       Text="🗓️" Foreground="Yellow"/>
-                                                            <TextBlock FontSize="13.5"
-                                                                       VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Left"
-                                                                       Margin="-9.5,-1.5,0,0"
-                                                                       Grid.Column="2"
-                                                                       Text="Провёл" Foreground="Yellow"/>
-                                                        </Grid>
-                                                    </Border>
-                                                </Button>
-
-                                                <Button Width="110" Height="40"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Cursor="Hand"
-                                                        Grid.Column="10"
-                                                        HorizontalAlignment="Center"
-                                                        Command="{Binding PaidButton.ClickCommand}"
-                                                        Template="{StaticResource FlatButtonTemplate}">
-
-                                                    <i:Interaction.Triggers>
-                                                        <i:EventTrigger EventName="MouseEnter">
-                                                            <i:InvokeCommandAction Command="{Binding PaidButton.EnterCommand}"/>
-                                                        </i:EventTrigger>
-                                                        <i:EventTrigger EventName="MouseLeave">
-                                                            <i:InvokeCommandAction Command="{Binding PaidButton.ExitCommand}"/>
-                                                        </i:EventTrigger>
-                                                    </i:Interaction.Triggers>
-
-                                                    <Button.Style>
-                                                        <Style TargetType="Button">
-                                                            <Setter Property="Opacity" Value="0.7"/>
-                                                            <Style.Triggers>
-                                                                <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="Opacity" Value="1"/>
-                                                                </Trigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-
-                                                    <Border CornerRadius="20" Height="40" Width="{Binding PaidButton.Width}"
-                                                            Background="{Binding PaidButton.Background}"
-                                                            BorderBrush="Green" BorderThickness="2">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="{Binding PaidButton.Distance}"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Left"
-                                                                       Margin="{Binding PaidButton.Margin}"
-                                                                       Grid.Column="0"
-                                                                       Text="💳" FontSize="21" Foreground="White"/>
-                                                            <TextBlock FontSize="13.5"
-                                                                       VerticalAlignment="Center"
-                                                                       HorizontalAlignment="Left"
-                                                                       Margin="-9.5,-1,0,0"
-                                                                       Grid.Column="2"
-                                                                       Text="Оплачено" Foreground="White"/>
-                                                        </Grid>
-                                                    </Border>
-                                                </Button>
+                                                    <Button Grid.Column="4"
+                                                            Style="{StaticResource PaidOptionStyle}"
+                                                            Content="💳"
+                                                            Command="{Binding PaidButton.ClickCommand}"/>
+                                                </Grid>
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
