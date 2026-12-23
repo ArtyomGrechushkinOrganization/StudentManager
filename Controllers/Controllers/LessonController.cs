@@ -53,7 +53,7 @@ public class LessonController: ControllerBase
     }
 
     [HttpPut]
-    public async Task<ActionResult<Lesson>> Update(UpdateLessonRequest request)
+    public async Task<ActionResult<UpdateLessonResponse>> Update([FromBody]UpdateLessonRequest request)
     {
 
         var lesson = await _context.Lessons.FirstOrDefaultAsync(m => m.Id == request.Id);
@@ -63,7 +63,7 @@ public class LessonController: ControllerBase
         }
         lesson.Status = request.Status;
         await _context.SaveChangesAsync();
-        return Ok(lesson);
+        return Ok(new UpdateLessonResponse() { Id = lesson.Id, Status = lesson.Status});
     }
     
 }
