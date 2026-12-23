@@ -38,15 +38,15 @@
                             ClipToBounds="True">
                         <Grid x:Name="content" HorizontalAlignment="Left">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <Grid x:Name="iconHost" Grid.Column="0" Width="36">
+                            <Grid x:Name="iconHost" Grid.Column="0" Width="36" Height="36">
                                 <ContentPresenter HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"
                                                   TextElement.FontSize="18"
-                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
                             </Grid>
 
                             <TextBlock x:Name="label"
@@ -56,7 +56,7 @@
                                        FontSize="13.5"
                                        Foreground="{TemplateBinding Foreground}"
                                        Text="{TemplateBinding Tag}"
-                                       TextWrapping="NoWrap"/>
+                                       TextWrapping="NoWrap" />
                         </Grid>
                     </Border>
                 </Grid>
@@ -65,15 +65,15 @@
             <ControlTemplate.Triggers>
                 <!-- Для правой кнопки: иконка справа, текст слева, таблетка растёт влево -->
                 <Trigger Property="HorizontalContentAlignment" Value="Right">
-                    <Setter TargetName="content" Property="HorizontalAlignment" Value="Right"/>
-                    <Setter TargetName="iconHost" Property="Grid.Column" Value="1"/>
-                    <Setter TargetName="label" Property="Grid.Column" Value="0"/>
-                    <Setter TargetName="label" Property="Margin" Value="12,0,0,0"/>
+                    <Setter TargetName="content" Property="HorizontalAlignment" Value="Right" />
+                    <Setter TargetName="iconHost" Property="Grid.Column" Value="1" />
+                    <Setter TargetName="label" Property="Grid.Column" Value="0" />
+                    <Setter TargetName="label" Property="Margin" Value="12,0,0,0" />
                 </Trigger>
 
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Panel.ZIndex" Value="10"/>
-                    <Setter Property="Opacity" Value="1"/>
+                    <Setter Property="Panel.ZIndex" Value="10" />
+                    <Setter Property="Opacity" Value="1" />
                     <Trigger.EnterActions>
                         <BeginStoryboard>
                             <Storyboard>
@@ -81,7 +81,7 @@
                                                  Storyboard.TargetProperty="Width"
                                                  To="116" Duration="0:0:0.22">
                                     <DoubleAnimation.EasingFunction>
-                                        <CubicEase EasingMode="EaseOut"/>
+                                        <CubicEase EasingMode="EaseOut" />
                                     </DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                             </Storyboard>
@@ -94,7 +94,7 @@
                                                  Storyboard.TargetProperty="Width"
                                                  To="40" Duration="0:0:0.18">
                                     <DoubleAnimation.EasingFunction>
-                                        <CubicEase EasingMode="EaseOut"/>
+                                        <CubicEase EasingMode="EaseOut" />
                                     </DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                             </Storyboard>
@@ -103,46 +103,46 @@
                 </Trigger>
 
                 <Trigger Property="IsPressed" Value="True">
-                    <Setter TargetName="pill" Property="Opacity" Value="0.7"/>
+                    <Setter TargetName="pill" Property="Opacity" Value="0.7" />
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
 
         <Style x:Key="OptionButtonBase" TargetType="Button">
-            <Setter Property="Width" Value="40"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Opacity" Value="0.75"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template" Value="{StaticResource OptionPillTemplate}"/>
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template" Value="{StaticResource OptionPillTemplate}" />
         </Style>
 
         <!-- Красная: растёт вправо -->
         <Style x:Key="CancelOptionStyle" TargetType="Button" BasedOn="{StaticResource OptionButtonBase}">
-            <Setter Property="Background" Value="#8E2B2B"/>
-            <Setter Property="BorderBrush" Value="#E53935"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Padding" Value="80,0,0,0"/>
-            <Setter Property="Tag" Value="Отменил"/>
+            <Setter Property="Background" Value="#8E2B2B" />
+            <Setter Property="BorderBrush" Value="#E53935" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="80,0,0,0" />
+            <Setter Property="Tag" Value="Отменил" />
         </Style>
 
         <!-- Жёлтая: растёт из центра -->
         <Style x:Key="CompletedOptionStyle" TargetType="Button" BasedOn="{StaticResource OptionButtonBase}">
-            <Setter Property="Background" Value="#7A6A10"/>
-            <Setter Property="BorderBrush" Value="#F5D90A"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Tag" Value="Провёл"/>
+            <Setter Property="Background" Value="#7A6A10" />
+            <Setter Property="BorderBrush" Value="#F5D90A" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Tag" Value="Провёл" />
         </Style>
 
         <!-- Зелёная: растёт влево -->
         <Style x:Key="PaidOptionStyle" TargetType="Button" BasedOn="{StaticResource OptionButtonBase}">
-            <Setter Property="Background" Value="#2A7A32"/>
-            <Setter Property="BorderBrush" Value="#43C94F"/>
-            <Setter Property="HorizontalContentAlignment" Value="Right"/>
-            <Setter Property="Padding" Value="0,0,80,0"/>
-            <Setter Property="Tag" Value="Оплачено"/>
+            <Setter Property="Background" Value="#2A7A32" />
+            <Setter Property="BorderBrush" Value="#43C94F" />
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+            <Setter Property="Padding" Value="0,0,80,0" />
+            <Setter Property="Tag" Value="Оплачено" />
         </Style>
     </Window.Resources>
 
@@ -154,34 +154,34 @@
                         <VisualBrush.Visual>
                             <Border Background="Black" CornerRadius="16"
                                     Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}"
-                                    Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}"/>
+                                    Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=Grid}}" />
                         </VisualBrush.Visual>
                     </VisualBrush>
                 </Grid.OpacityMask>
 
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="50"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="30"/>
+                    <RowDefinition Height="50" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="30" />
                 </Grid.RowDefinitions>
 
                 <Image Grid.RowSpan="3" Source="/Assets/background2.png"
-                       Stretch="UniformToFill" VerticalAlignment="Bottom" Opacity="0.5"/>
+                       Stretch="UniformToFill" VerticalAlignment="Bottom" Opacity="0.5" />
 
                 <Grid Grid.Row="0">
-                    <Image Source="/Assets/background1.png" Stretch="UniformToFill"/>
+                    <Image Source="/Assets/background1.png" Stretch="UniformToFill" />
                     <Rectangle HorizontalAlignment="Left" Height="32" Width="29" Margin="19,0,0,0"
                                VerticalAlignment="Center"
                                Fill="#78aafa">
                         <Rectangle.OpacityMask>
-                            <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform"/>
+                            <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform" />
                         </Rectangle.OpacityMask>
                     </Rectangle>
                     <Label Content="Проведённые уроки:" FontSize="17" Foreground="White"
-                           HorizontalAlignment="Left" VerticalAlignment="Center" Margin="62,0,0,0"/>
+                           HorizontalAlignment="Left" VerticalAlignment="Center" Margin="62,0,0,0" />
                     <Button Content="Х" FontSize="22" Foreground="Gray" Background="Transparent"
                             BorderThickness="0" Cursor="Hand" Width="40"
-                            HorizontalAlignment="Right" Command="{Binding CloseCommand}"/>
+                            HorizontalAlignment="Right" Command="{Binding CloseCommand}" />
                 </Grid>
 
                 <ListView Grid.Row="1"
@@ -195,12 +195,12 @@
 
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
                             <Style.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#33FFFFFF"/>
+                                    <Setter Property="Background" Value="#33FFFFFF" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -211,22 +211,22 @@
                             <StackPanel>
                                 <Grid HorizontalAlignment="Stretch">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
                                     <Rectangle HorizontalAlignment="Left" VerticalAlignment="Center"
                                                Height="32" Width="30" Fill="#78aafa" Grid.Column="0">
                                         <Rectangle.OpacityMask>
-                                            <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform"/>
+                                            <ImageBrush ImageSource="/Assets/calender.png" Stretch="Uniform" />
                                         </Rectangle.OpacityMask>
                                     </Rectangle>
                                     <TextBlock Text="{Binding DateText}" Width="66" Foreground="White"
-                                               Grid.Column="1" VerticalAlignment="Center"/>
+                                               Grid.Column="1" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding LessonCountText}" Width="66" Foreground="White"
-                                               Grid.Column="3" VerticalAlignment="Center"/>
+                                               Grid.Column="3" VerticalAlignment="Center" />
                                 </Grid>
 
                                 <ItemsControl ItemsSource="{Binding Lessons}"
@@ -235,8 +235,8 @@
 
                                     <ItemsControl.ItemContainerStyle>
                                         <Style TargetType="ContentPresenter">
-                                            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                                            <Setter Property="Margin" Value="4,1"/>
+                                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                            <Setter Property="Margin" Value="4,1" />
                                         </Style>
                                     </ItemsControl.ItemContainerStyle>
 
@@ -244,48 +244,51 @@
                                         <DataTemplate>
                                             <Grid HorizontalAlignment="Stretch" Height="40">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="10"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="5"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="10" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="5" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
                                                 <views:IconView Source="{Binding IconStudent}"
                                                                 Width="35" Height="35"
                                                                 CircleBrush="#263555"
-                                                                Grid.Column="0"/>
+                                                                Grid.Column="0" />
                                                 <TextBlock Text="{Binding StudentName}"
-                                                           VerticalAlignment="Center" Grid.Column="2"/>
+                                                           VerticalAlignment="Center" Grid.Column="2" FontSize="16" />
                                                 <TextBlock Text="{Binding LessonTimeString}"
-                                                           VerticalAlignment="Center" Grid.Column="4"/>
+                                                           VerticalAlignment="Center" Grid.Column="4" FontSize="14"/>
 
                                                 <!-- Группа из трёх кнопок: слоты 40 px, зазор 4 px -->
                                                 <Grid Grid.Column="6" Width="140" Margin="0,0,8,0">
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="10"/>
-                                                        <ColumnDefinition Width="40"/>
-                                                        <ColumnDefinition Width="10"/>
-                                                        <ColumnDefinition Width="40"/>
+                                                        <ColumnDefinition Width="40" />
+                                                        <ColumnDefinition Width="10" />
+                                                        <ColumnDefinition Width="40" />
+                                                        <ColumnDefinition Width="10" />
+                                                        <ColumnDefinition Width="40" />
                                                     </Grid.ColumnDefinitions>
 
                                                     <Button Grid.Column="0"
                                                             Style="{StaticResource CancelOptionStyle}"
-                                                            Content="❌"
-                                                            Command="{Binding CancelButton.ClickCommand}"/>
+                                                            Command="{Binding CancelButton.ClickCommand}">
+                                                        <Image Source="Assets/cross.png" Width="25"/> 
+                                                    </Button>
 
                                                     <Button Grid.Column="2"
                                                             Style="{StaticResource CompletedOptionStyle}"
-                                                            Content="🗓️"
-                                                            Command="{Binding CompletedButton.ClickCommand}"/>
+                                                            Command="{Binding CompletedButton.ClickCommand}">
+                                                        <Image Source="Assets/calender.png" Width="30"/>
+                                                    </Button>
 
                                                     <Button Grid.Column="4"
                                                             Style="{StaticResource PaidOptionStyle}"
-                                                            Content="💳"
-                                                            Command="{Binding PaidButton.ClickCommand}"/>
+                                                            Command="{Binding PaidButton.ClickCommand}">
+                                                        <Image Source="Assets/bankCard.png" Width="30"/>
+                                                    </Button>
                                                 </Grid>
                                             </Grid>
                                         </DataTemplate>
