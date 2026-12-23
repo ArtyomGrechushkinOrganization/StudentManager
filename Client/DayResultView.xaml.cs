@@ -1,14 +1,9 @@
 using Contracts.LessonControllers.Requests;
 using Contracts.LessonControllers.Responses;
 using Database.Enums;
-using System.Buffers.Text;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Threading;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Client
 {
