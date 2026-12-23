@@ -1,4 +1,10 @@
-﻿using System.Windows;
+﻿using Contracts.LessonControllers.Requests;
+using Contracts.LessonControllers.Responses;
+using Database.Enums;
+using System.Buffers.Text;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 
@@ -20,6 +26,7 @@ namespace Client
             mvm.OnClose += Close;
 
             SizeChanged += (_, __) => PositionWindow();
+
         }
 
         private void PositionWindow()
@@ -28,6 +35,26 @@ namespace Client
 
             Left = workArea.Right - ActualWidth - MarginRight;
             Top = workArea.Bottom - ActualHeight - MarginBottom;
+        }
+
+        private async Task ChangeStatus()
+        {
+
+            var httpClient = new HttpClient();
+
+            var dto = new UpdateLessonRequest() { Id = Guid.Parse("01a28da4-0790-7f4f-847f-3903e106b69a") , Status = ELessonStatus.PaymentCompleted};
+            var response = await httpClient.PutAsJsonAsync($"http://localhost:5000/api/Lesson", dto);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var updatedLesson = await response.Content.ReadFromJsonAsync<UpdateLessonResponse>();
+                // updatedLesson — твоя модель
+            }
+            else
+            {
+                // можно прочитать текст ошибки
+                var errorText = await response.Content.ReadAsStringAsync();
+            }
         }
     }
 }
