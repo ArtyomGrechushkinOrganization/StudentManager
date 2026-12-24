@@ -12,7 +12,7 @@ namespace Client
         private const double MarginRight = 20;
         private const double MarginBottom = 20;
 
-        private readonly MainViewModel mvm = new MainViewModel();
+        private readonly DayResultViewModel mvm = new DayResultViewModel();
 
         public DayResultView()
         {

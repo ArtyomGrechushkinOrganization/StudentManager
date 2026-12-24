@@ -19,7 +19,7 @@ public partial class Menu : Window, INotifyPropertyChanged
     public ICommand StudentsCommand { get; set; }
     public ICommand AnalyticsCommand { get; set; }
     public ICommand TaxesCommand { get; set; }
-
+    DayResultViewModel DRVDataContext;
     public object CurrentView
     {
         get => field;
@@ -60,24 +60,30 @@ public partial class Menu : Window, INotifyPropertyChanged
 
     private void OpenDayResults(DayResultMessage drm)
     {
-        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        if (DRVDataContext == null) 
         {
-            var child = new DayResultView()
+            DRVDataContext = new DayResultViewModel();
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                Owner = this,
-                //DataContext = tempDataContext
-            };
-            //tempDataContext.OnSubmitData += (str1, str2, dat) =>
-            //{
-            //    vm.AddTask(str1, str2, dat);
-            //    child.Close();
-            //};
-            //tempDataContext.OnCancel += () =>
-            //{
-            //    child.Close();
-            //};
-            child.Show();
-        });
+                var child = new DayResultView()
+                {
+                    Owner = this,
+                    DataContext = DRVDataContext
+                };
+                //child.DataContext.
+                //tempDataContext.OnSubmitData += (str1, str2, dat) =>
+                //{
+                //    vm.AddTask(str1, str2, dat);
+                //    child.Close();
+                //};
+                //tempDataContext.OnCancel += () =>
+                //{
+                //    child.Close();
+                //};                
+                child.Show();                
+            });            
+        }
+        DRVDataContext.HandleDayResult(drm);
     }
     private async Task InitializeSignalRAsync()
     {

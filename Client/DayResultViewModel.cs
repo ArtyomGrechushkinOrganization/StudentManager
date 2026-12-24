@@ -14,7 +14,7 @@ using System.Windows.Input;
 
 namespace Client
 {
-    public class MainViewModel : INotifyPropertyChanged
+    public class DayResultViewModel : INotifyPropertyChanged
     {
         public ICommand CloseCommand { get; set; }        
         public ObservableCollection<DaySchedule> LessonsDays
@@ -23,7 +23,7 @@ namespace Client
             set { field = value; OnPropertyChanged(nameof(LessonsDays)); }
         }     
         public Action OnClose;
-        public MainViewModel() 
+        public DayResultViewModel() 
         {
             CloseCommand = new RelayCommand(_ => CloseWindow());            
         }        
@@ -31,7 +31,7 @@ namespace Client
         {
             OnClose.Invoke();
         }
-        private void HandleDayResult(DayResultMessage drm)
+        public void HandleDayResult(DayResultMessage drm)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
