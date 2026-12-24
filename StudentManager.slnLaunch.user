@@ -9,6 +9,10 @@
       {
         "Path": "Client\\Client.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "Controllers\\Controllers.csproj",
+        "Action": "StartWithoutDebugging"
       }
     ]
   }

@@ -1,11 +1,19 @@
 ﻿using System.ComponentModel;
 using System.Windows.Media;
 using System.Windows;
+using Database.Enums;
 
 namespace Client
 {
     public class StudentLesson : INotifyPropertyChanged
     {
+        public StudentLesson(Func<ELessonStatus, Guid, Task> ChangeStatus)         
+        {
+            CancelButton.ClickCommand = new RelayCommand(_ => StatusChanger(ChangeStatus));
+            CompletedButton.ClickCommand = new RelayCommand(_ => StatusChanger(ChangeStatus));
+            PaidButton.ClickCommand = new RelayCommand(_ => StatusChanger(ChangeStatus));
+        }
+        private void StatusChanger(Func<ELessonStatus, Guid, Task> ChangeStatus) { ChangeStatus.Invoke(ELessonStatus.Cancelled, Id); }
         public bool IsTemporary { get; set; }
         public string StudentName { get; set; }
         public DateTime LessonTime { get; set; }

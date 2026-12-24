@@ -1,6 +1,9 @@
 ﻿using Client.Controls.Menu;
 using Contracts.DayResults;
+using Contracts.LessonControllers.Requests;
+using Contracts.LessonControllers.Responses;
 using Contracts.MainMenu;
+using Database.Enums;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.VisualBasic.ApplicationServices;
 using System;
@@ -8,6 +11,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
@@ -31,6 +35,23 @@ namespace Client
         {
             OnClose.Invoke();
         }
+        public async Task ChangeStatus(ELessonStatus status, Guid id)
+        {
+            var httpClient = new HttpClient();
+            var dto = new UpdateLessonRequest() { Id = id, Status = status };
+            var response = await httpClient.PutAsJsonAsync($"http://localhost:5298/api/Lesson", dto);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var updatedLesson = await response.Content.ReadFromJsonAsync<UpdateLessonResponse>();
+                // updatedLesson — твоя модель
+            }
+            else
+            {
+                // можно прочитать текст ошибки
+                var errorText = await response.Content.ReadAsStringAsync();
+            }
+        }
         public void HandleDayResult(DayResultMessage drm)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
@@ -39,8 +60,8 @@ namespace Client
                 {
                     DateText = s.Day.ToShortDateString(),
                     LessonCountText = s.Count.ToString(),
-                    Lessons = new ObservableCollection<StudentLesson>(s.Lessons.Select(l => new StudentLesson
-                    {
+                    Lessons = new ObservableCollection<StudentLesson>(s.Lessons.Select(l => new StudentLesson(ChangeStatus)
+                    {                        
                         IsTemporary = l.IsTemporary,
                         StudentName = l.Name,
                         LessonTime = l.StartAt,

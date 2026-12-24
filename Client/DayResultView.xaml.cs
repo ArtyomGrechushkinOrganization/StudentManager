@@ -1,3 +1,4 @@
+using Contracts.DayResults;
 using Contracts.LessonControllers.Requests;
 using Contracts.LessonControllers.Responses;
 using Database.Enums;
@@ -30,26 +31,6 @@ namespace Client
 
             Left = workArea.Right - ActualWidth - MarginRight;
             Top = workArea.Bottom - ActualHeight - MarginBottom;
-        }
-
-        private async Task ChangeStatus()
-        {
-
-            var httpClient = new HttpClient();
-
-            var dto = new UpdateLessonRequest() { Id = Guid.Parse("01a28da4-0790-7f4f-847f-3903e106b69a") , Status = ELessonStatus.PaymentCompleted};
-            var response = await httpClient.PutAsJsonAsync($"http://localhost:5000/api/Lesson", dto);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var updatedLesson = await response.Content.ReadFromJsonAsync<UpdateLessonResponse>();
-                // updatedLesson — твоя модель
-            }
-            else
-            {
-                // можно прочитать текст ошибки
-                var errorText = await response.Content.ReadAsStringAsync();
-            }
         }
     }
 }

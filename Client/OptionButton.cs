@@ -61,8 +61,7 @@ namespace Client
             IncreasedDistance = increasedDistance;
             DecreasedWidth = decreasedWidth;
             IncreasedWidth = increasedWidth;
-            DecreasedDistance = decreasedDistance;
-            ClickCommand = new RelayCommand(_ => IncreaseButton());
+            DecreasedDistance = decreasedDistance;            
             EnterCommand = new RelayCommand(_ => IncreaseButton());
             ExitCommand = new RelayCommand(_ => DecreaseButton());
         }

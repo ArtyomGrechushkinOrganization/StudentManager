@@ -36,28 +36,28 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="2"
                             ClipToBounds="True">
-                        <Grid x:Name="content" HorizontalAlignment="Left">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                            <Grid x:Name="content" HorizontalAlignment="Left">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                            <Grid x:Name="iconHost" Grid.Column="0" Width="36" Height="36">
-                                <ContentPresenter HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  TextElement.FontSize="18"
-                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                                <Grid x:Name="iconHost" Grid.Column="0" Width="36" Height="36">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      TextElement.FontSize="18"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                </Grid>
+
+                                <TextBlock x:Name="label"
+                                           Grid.Column="1"
+                                           Margin="0,0,12,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="13.5"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           Text="{TemplateBinding Tag}"
+                                           TextWrapping="NoWrap" />
                             </Grid>
-
-                            <TextBlock x:Name="label"
-                                       Grid.Column="1"
-                                       Margin="0,0,12,0"
-                                       VerticalAlignment="Center"
-                                       FontSize="13.5"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       Text="{TemplateBinding Tag}"
-                                       TextWrapping="NoWrap" />
-                        </Grid>
                     </Border>
                 </Grid>
             </Grid>
