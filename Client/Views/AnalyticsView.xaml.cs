@@ -1,6 +1,6 @@
 ﻿using UserControl = System.Windows.Controls.UserControl;
 
-namespace Client;
+namespace Client.Views;
 
 public partial class AnalyticsView : UserControl
 {

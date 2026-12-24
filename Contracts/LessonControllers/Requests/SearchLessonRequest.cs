@@ -1,4 +1,4 @@
-namespace Controllers.Models;
+namespace Contracts.LessonControllers.Requests;
 
 public class SearchLessonRequest
 {

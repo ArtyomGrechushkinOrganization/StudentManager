@@ -1,5 +1,5 @@
+using Contracts.LessonControllers.Requests;
 using Contracts.LessonControllers.Responses;
-using Controllers.Models;
 using Database.Data;
 using Database.Enums;
 using Database.Models;
@@ -52,8 +52,8 @@ public class LessonController: ControllerBase
          return Ok(response);
     }
 
-    [HttpPut()]
-    public async Task<ActionResult<Lesson>> Update(UpdateLessonRequest request)
+    [HttpPut]
+    public async Task<ActionResult<UpdateLessonResponse>> Update([FromBody]UpdateLessonRequest request)
     {
 
         var lesson = await _context.Lessons.FirstOrDefaultAsync(m => m.Id == request.Id);
@@ -63,7 +63,7 @@ public class LessonController: ControllerBase
         }
         lesson.Status = request.Status;
         await _context.SaveChangesAsync();
-        return Ok(lesson);
+        return Ok(new UpdateLessonResponse() { Id = lesson.Id, Status = lesson.Status});
     }
     
 }

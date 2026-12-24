@@ -1,4 +1,4 @@
-﻿namespace Scheduler;
+﻿namespace Scheduler.JobsOptions;
 
 public abstract class JobOptions
 {

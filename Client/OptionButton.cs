@@ -1,86 +1,104 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Text;
+﻿using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
+using Client.Extensions;
 
 namespace Client
 {
     public class OptionButton : INotifyPropertyChanged
     {
         public bool IsPressed { get; set; }
-        public double Width 
-        { 
-            get => field;
-            set { field = value; OnPropertyChanged(nameof(Width)); }
-        } = 40;
+
+        public double Width
+        {
+            get;
+            set
+            { field = value; OnPropertyChanged(nameof(Width)); }
+        } = 90;
+
         public double Distance
         {
-            get => field;
-            set { field = value; OnPropertyChanged(nameof(Distance)); }
-        } = 4;
+            get;
+            set
+            { field = value; OnPropertyChanged(nameof(Distance)); }
+        }
+
         public Thickness Margin
         {
-            get => field;
-            set { field = value; OnPropertyChanged(nameof(Margin)); }
-        } = new Thickness(5.8, -4, 0, 0);
+            get;
+            set
+            { field = value; OnPropertyChanged(nameof(Margin)); }
+        }
+
+        public Thickness DecreasedMargin { get; }
+        public Thickness IncreasedMargin { get; }
+        
+        public double DecreasedDistance { get; }
+        public double IncreasedDistance { get; }
+        
+        public double DecreasedWidth { get; }
+        public double IncreasedWidth { get; }
+
         public System.Windows.Media.Brush Background
         {
             get => field;
             set { field = value; OnPropertyChanged(nameof(Background)); }
-        } = new SolidColorBrush(System.Windows.Media.Color.FromRgb(184, 134, 11));
+        }
         public ICommand ClickCommand { get; set; }
+        public ICommand EnterCommand { get; set; }
         public ICommand ExitCommand { get; set; }
-        public ICommand EnterCommand { get; set; }        
         public event PropertyChangedEventHandler? PropertyChanged;
         private CancellationTokenSource? _animationToken;
-        public OptionButton()
+        public OptionButton(System.Windows.Media.Brush background, Thickness decreasedMargin, Thickness increasedMargin, double decreasedDistance, double increasedDistance, double decreasedWidth, double increasedWidth)
         {
+            Distance = decreasedDistance;
+            Margin = decreasedMargin;
+            Width = decreasedWidth;
+            Background = background;
+            DecreasedMargin = decreasedMargin;
+            IncreasedMargin = increasedMargin;
+            IncreasedDistance = increasedDistance;
+            DecreasedWidth = decreasedWidth;
+            IncreasedWidth = increasedWidth;
+            DecreasedDistance = decreasedDistance;
             ClickCommand = new RelayCommand(_ => IncreaseButton());
             EnterCommand = new RelayCommand(_ => IncreaseButton());
             ExitCommand = new RelayCommand(_ => DecreaseButton());
         }
-        private async Task IncreaseButton()
+        private async Task AnimateTo(double targetWidth, double targetDistance, Thickness targetMargin)
         {
             _animationToken?.Cancel();
             _animationToken = new CancellationTokenSource();
             var token = _animationToken.Token;
+
+            var startWidth = Width;
+            var startDistance = Distance;
+            var startMargin = Margin;
+
+            var durationMs = 300;
+            var sw = Stopwatch.StartNew();
             try
             {
-                while (Width < 81 || Distance > 0 || Margin.Left > 2)
+                while (true)
                 {
-                    if (Width < 81) Width++;
-                    if (Distance > 0) Distance--;
-                    if (Margin.Left > 2)
-                        Margin = new Thickness(Margin.Left - 0.2, -4, 0, 0);
+                    token.ThrowIfCancellationRequested();
+                    var t = (float)Math.Min(sw.Elapsed.TotalMilliseconds / durationMs, 1.0);
 
-                    await Task.Delay(1, token);
+                    Width = CommonExtensions.Lerp(startWidth, targetWidth, t);
+                    Distance = CommonExtensions.Lerp(startDistance, targetDistance, t);
+                    Margin = CommonExtensions.Lerp(startMargin, targetMargin, t);
+
+                    if (t >= 1f) break;
+
+                    await Task.Delay(16, token);
                 }
             }
             catch (OperationCanceledException) { }
         }
 
-        private async Task DecreaseButton()
-        {
-            _animationToken?.Cancel();
-            _animationToken = new CancellationTokenSource();
-            var token = _animationToken.Token;
-            try
-            {
-                while (Width > 39 || Distance < 5 || Margin.Left < 5.9)
-                {
-                    if (Width > 39) Width--;
-                    if (Distance < 5) Distance++;
-                    if (Margin.Left < 5.9)
-                        Margin = new Thickness(Margin.Left + 0.2, -4, 0, 0);
-
-                    await Task.Delay(1, token);
-                }
-            }
-            catch (OperationCanceledException) { }
-        }
+        private Task IncreaseButton() => AnimateTo(IncreasedWidth, IncreasedDistance, IncreasedMargin);
+        private Task DecreaseButton() => AnimateTo(DecreasedWidth, DecreasedDistance, DecreasedMargin);
         protected void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

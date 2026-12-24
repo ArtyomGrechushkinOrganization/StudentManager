@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Options;
+using Scheduler.Interfaces;
+using Scheduler.JobsOptions;
 
-namespace Scheduler;
+namespace Scheduler.Extensions;
 
 public static class JobServiceExtensions
 {

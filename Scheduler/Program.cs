@@ -1,6 +1,7 @@
 using Database.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Scheduler.Extensions;
 using Scheduler.Jobs;
 using Scheduler.JobsOptions;
 

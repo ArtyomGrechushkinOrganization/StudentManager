@@ -1,4 +1,4 @@
-﻿namespace Scheduler;
+﻿namespace Scheduler.JobsOptions;
 
 public class DefaultTimerOptions : JobOptions
 {
