@@ -59,7 +59,7 @@ public class LessonController: ControllerBase
         var lesson = await _context.Lessons.FirstOrDefaultAsync(m => m.Id == request.Id);
         if(lesson == null)
         {
-            return NotFound("Урока с таким Id нет");
+            return NotFound($"Урока с таким id:{request.Id} нет"); 
         }
         lesson.Status = request.Status;
         await _context.SaveChangesAsync();

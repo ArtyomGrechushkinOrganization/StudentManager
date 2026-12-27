@@ -183,7 +183,7 @@
                             BorderThickness="0" Cursor="Hand" Width="40"
                             HorizontalAlignment="Right" Command="{Binding CloseCommand}" />
                 </Grid>
-
+                    
                 <ListView Grid.Row="1"
                           MaxHeight="420"
                           ItemsSource="{Binding LessonsDays}"
@@ -275,19 +275,28 @@
                                                     <Button Grid.Column="0"
                                                             Style="{StaticResource CancelOptionStyle}"
                                                             Command="{Binding CancelButton.ClickCommand}">
-                                                        <Image Source="Assets/cross.png" Width="25"/> 
+                                                        <Grid>
+                                                            <Image Source="Assets/cross.png" Width="25" Visibility="{Binding CancelButton.IconVisible}"/>
+                                                            <views:testload Width="30" Height="30" Grid.Column="0" Visibility="{Binding CancelButton.LoadingVisible}"/>
+                                                        </Grid>
                                                     </Button>
 
                                                     <Button Grid.Column="2"
                                                             Style="{StaticResource CompletedOptionStyle}"
                                                             Command="{Binding CompletedButton.ClickCommand}">
-                                                        <Image Source="Assets/calender.png" Width="30"/>
+                                                        <Grid>
+                                                            <Image Source="Assets/calender.png" Width="30" Visibility="{Binding CompletedButton.IconVisible}"/>
+                                                            <views:testload Width="30" Height="30" Grid.Column="0" Visibility="{Binding CompletedButton.LoadingVisible}"/>
+                                                        </Grid>
                                                     </Button>
 
                                                     <Button Grid.Column="4"
                                                             Style="{StaticResource PaidOptionStyle}"
                                                             Command="{Binding PaidButton.ClickCommand}">
-                                                        <Image Source="Assets/bankCard.png" Width="30"/>
+                                                        <Grid>
+                                                            <Image Source="Assets/bankCard.png" Width="30" Visibility="{Binding PaidButton.IconVisible}"/>
+                                                            <views:testload Width="30" Height="30" Grid.Column="0" Visibility="{Binding PaidButton.LoadingVisible}"/>
+                                                        </Grid>
                                                     </Button>
                                                 </Grid>
                                             </Grid>

@@ -3,13 +3,28 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using Client.Extensions;
+using Database.Enums;
 
 namespace Client
 {
     public class OptionButton : INotifyPropertyChanged
     {
         public bool IsPressed { get; set; }
-
+        public ELessonStatus Status { get; set; }
+        public string LoadingVisible => IsLocked ? "Visible" : "Collapsed";
+        public string IconVisible => IsLocked ? "Collapsed" : "Visible";
+        public bool IsLocked
+        {
+            get => field;
+            set
+            {
+                if (field == value) return;
+                field = value;
+                OnPropertyChanged(nameof(IsLocked));
+                OnPropertyChanged(nameof(LoadingVisible));
+                OnPropertyChanged(nameof(IconVisible));
+            }
+        }
         public double Width
         {
             get;
@@ -50,7 +65,7 @@ namespace Client
         public ICommand ExitCommand { get; set; }
         public event PropertyChangedEventHandler? PropertyChanged;
         private CancellationTokenSource? _animationToken;
-        public OptionButton(System.Windows.Media.Brush background, Thickness decreasedMargin, Thickness increasedMargin, double decreasedDistance, double increasedDistance, double decreasedWidth, double increasedWidth)
+        public OptionButton(System.Windows.Media.Brush background, Thickness decreasedMargin, Thickness increasedMargin, double decreasedDistance, double increasedDistance, double decreasedWidth, double increasedWidth, ELessonStatus status)
         {
             Distance = decreasedDistance;
             Margin = decreasedMargin;
@@ -61,7 +76,8 @@ namespace Client
             IncreasedDistance = increasedDistance;
             DecreasedWidth = decreasedWidth;
             IncreasedWidth = increasedWidth;
-            DecreasedDistance = decreasedDistance;            
+            DecreasedDistance = decreasedDistance;
+            Status = status;
             EnterCommand = new RelayCommand(_ => IncreaseButton());
             ExitCommand = new RelayCommand(_ => DecreaseButton());
         }
