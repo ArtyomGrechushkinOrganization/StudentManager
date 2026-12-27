@@ -1,46 +1,47 @@
-﻿using Client.Controls.Menu;
-using Contracts.DayResults;
+﻿using Contracts.DayResults;
 using Contracts.LessonControllers.Requests;
 using Contracts.LessonControllers.Responses;
-using Contracts.MainMenu;
 using Database.Enums;
-using Microsoft.AspNetCore.SignalR.Client;
-using Microsoft.VisualBasic.ApplicationServices;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Net.Http;
 using System.Net.Http.Json;
-using System.Text;
-using System.Windows;
 using System.Windows.Input;
-using System.Windows.Threading;
+using System.Windows;
 
 namespace Client
 {
     public class DayResultViewModel : INotifyPropertyChanged
     {
-        public ICommand CloseCommand { get; set; }        
+        public ICommand CloseCommand { get; set; }
+
         public ObservableCollection<DaySchedule> LessonsDays
         {
             get => field;
-            set { field = value; OnPropertyChanged(nameof(LessonsDays)); }
-        }     
+            set
+            {
+                field = value;
+                OnPropertyChanged(nameof(LessonsDays));
+            }
+        } = new();
+
         public Action OnClose;
-        public DayResultViewModel() 
+
+        public DayResultViewModel()
         {
-            CloseCommand = new RelayCommand(_ => CloseWindow());            
-        }        
+            CloseCommand = new RelayCommand(_ => CloseWindow());
+        }
+
         private void CloseWindow()
         {
             OnClose.Invoke();
         }
+
         public async Task<UpdateLessonResponse?> ChangeStatus(ELessonStatus status, Guid id)
         {
             var httpClient = new HttpClient();
             var dto = new UpdateLessonRequest() { Id = id, Status = status };
-            var response = await httpClient.PutAsJsonAsync($"http://localhost:5298/api/Lesson", dto);
+            var response = await httpClient.PutAsJsonAsync($"http://localhost:5022/api/Lesson", dto);
 
             if (response.IsSuccessStatusCode)
             {
@@ -53,22 +54,28 @@ namespace Client
 
                     if (lesson != null)
                     {
-                        // находим день, которому принадлежит урок
                         var day = LessonsDays.First(d => d.Lessons.Contains(lesson));
                         day.Lessons.Remove(lesson);
+
+                        if (day.Lessons.Count == 0)
+                        {
+                            LessonsDays.Remove(day);
+                        }
+                        else
+                        {
+                            day.LessonCountText = day.Lessons.Count.ToString();
+                        }
                     }
                 });
 
                 return updatedLesson;
             }
-            else
-            {
-                // можно прочитать текст ошибки
-                var errorText = await response.Content.ReadAsStringAsync();
-                System.Windows.MessageBox.Show(errorText);
-                return null;
-            }
+
+            var errorText = await response.Content.ReadAsStringAsync();
+            System.Windows.MessageBox.Show(errorText);
+            return null;
         }
+
         public void HandleDayResult(DayResultMessage drm)
         {
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
@@ -88,6 +95,7 @@ namespace Client
                 }));
             });
         }
+
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }

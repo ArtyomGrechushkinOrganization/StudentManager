@@ -20,6 +20,7 @@ public partial class Menu : Window, INotifyPropertyChanged
     public ICommand AnalyticsCommand { get; set; }
     public ICommand TaxesCommand { get; set; }
     DayResultViewModel DRVDataContext;
+
     public object CurrentView
     {
         get => field;
@@ -60,12 +61,12 @@ public partial class Menu : Window, INotifyPropertyChanged
 
     private void OpenDayResults(DayResultMessage drm)
     {
-        if (DRVDataContext == null) 
+        if (DRVDataContext == null)
         {
             DRVDataContext = new DayResultViewModel();
             System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                var child = new DayResultView()
+                var child = new DayResultView(DRVDataContext)
                 {
                     Owner = this,
                     DataContext = DRVDataContext
@@ -80,15 +81,17 @@ public partial class Menu : Window, INotifyPropertyChanged
                 //{
                 //    child.Close();
                 //};                
-                child.Show();                
-            });            
+                child.Show();
+            });
         }
+
         DRVDataContext.HandleDayResult(drm);
     }
+
     private async Task InitializeSignalRAsync()
     {
-        var connection = new HubConnectionBuilder().WithUrl("http://localhost:5000/LessonHub").Build(); // адрес Hub, настроенный на сервере
-                                                                                                        // Зарегистрируйте метод, который будет вызываться сервером (имя метода должно совпадать с именем в SendAsync на сервере)
+        var connection = new HubConnectionBuilder().WithUrl("http://localhost:5021/LessonHub").Build(); // адрес Hub, настроенный на сервере
+        // Зарегистрируйте метод, который будет вызываться сервером (имя метода должно совпадать с именем в SendAsync на сервере)
         connection.On<DayResultMessage>("DayResultJob", OpenDayResults);
         await connection.StartAsync();
         // Отправка сообщения на сервер (если нужно)

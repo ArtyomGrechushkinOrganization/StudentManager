@@ -36,28 +36,28 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="2"
                             ClipToBounds="True">
-                            <Grid x:Name="content" HorizontalAlignment="Left">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                        <Grid x:Name="content" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                                <Grid x:Name="iconHost" Grid.Column="0" Width="36" Height="36">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"
-                                                      TextElement.FontSize="18"
-                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
-                                </Grid>
-
-                                <TextBlock x:Name="label"
-                                           Grid.Column="1"
-                                           Margin="0,0,12,0"
-                                           VerticalAlignment="Center"
-                                           FontSize="13.5"
-                                           Foreground="{TemplateBinding Foreground}"
-                                           Text="{TemplateBinding Tag}"
-                                           TextWrapping="NoWrap" />
+                            <Grid x:Name="iconHost" Grid.Column="0" Width="36" Height="36">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  TextElement.FontSize="18"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
                             </Grid>
+
+                            <TextBlock x:Name="label"
+                                       Grid.Column="1"
+                                       Margin="0,0,12,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="13.5"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       Text="{TemplateBinding Tag}"
+                                       TextWrapping="NoWrap" />
+                        </Grid>
                     </Border>
                 </Grid>
             </Grid>
@@ -165,8 +165,8 @@
                     <RowDefinition Height="30" />
                 </Grid.RowDefinitions>
 
-                <Image Grid.RowSpan="3" Source="/Assets/background2.png"
-                       Stretch="UniformToFill" VerticalAlignment="Bottom" Opacity="0.5" />
+                <!-- <Image Grid.RowSpan="3" Source="/Assets/background2.png" -->
+                <!--        Stretch="UniformToFill" VerticalAlignment="Bottom" Opacity="0.5" /> -->
 
                 <Grid Grid.Row="0">
                     <Image Source="/Assets/background1.png" Stretch="UniformToFill" />
@@ -179,12 +179,38 @@
                     </Rectangle>
                     <Label Content="Проведённые уроки:" FontSize="17" Foreground="White"
                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="62,0,0,0" />
-                    <Button Content="Х" FontSize="22" Foreground="Gray" Background="Transparent"
-                            BorderThickness="0" Cursor="Hand" Width="40"
-                            HorizontalAlignment="Right" Command="{Binding CloseCommand}" />
+                    <Button Content="Х" FontSize="22" Cursor="Hand" Width="40"
+                            HorizontalAlignment="Right" Command="{Binding CloseCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Foreground" Value="Gray" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="Red" />
+                                        <Setter Property="Background" Value="Transparent" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                 </Grid>
-                    
+
+                <Label Grid.Row="1" Content="Нет неотмеченных уроков" Foreground="White" FontSize="16"
+                       HorizontalAlignment="Center" Margin="0,20,0,0"
+                       Visibility="{Binding LessonsDays.Count, Converter={StaticResource CountToVisInvert}}" />
                 <ListView Grid.Row="1"
+                          Visibility="{Binding LessonsDays.Count, Converter={StaticResource CountToVis}}"
                           MaxHeight="420"
                           ItemsSource="{Binding LessonsDays}"
                           Background="Transparent"
@@ -260,7 +286,7 @@
                                                 <TextBlock Text="{Binding StudentName}"
                                                            VerticalAlignment="Center" Grid.Column="2" FontSize="16" />
                                                 <TextBlock Text="{Binding LessonTimeString}"
-                                                           VerticalAlignment="Center" Grid.Column="4" FontSize="14"/>
+                                                           VerticalAlignment="Center" Grid.Column="4" FontSize="14" />
 
                                                 <!-- Группа из трёх кнопок: слоты 40 px, зазор 4 px -->
                                                 <Grid Grid.Column="6" Width="140" Margin="0,0,8,0">
@@ -276,8 +302,10 @@
                                                             Style="{StaticResource CancelOptionStyle}"
                                                             Command="{Binding CancelButton.ClickCommand}">
                                                         <Grid>
-                                                            <Image Source="Assets/cross.png" Width="25" Visibility="{Binding CancelButton.IconVisible}"/>
-                                                            <views:testload Width="30" Height="30" Grid.Column="0" Visibility="{Binding CancelButton.LoadingVisible}"/>
+                                                            <Image Source="Assets/cross.png" Width="25"
+                                                                   Visibility="{Binding CancelButton.IconVisible}" />
+                                                            <views:testload Width="30" Height="30" Grid.Column="0"
+                                                                            Visibility="{Binding CancelButton.LoadingVisible}" />
                                                         </Grid>
                                                     </Button>
 
@@ -285,8 +313,10 @@
                                                             Style="{StaticResource CompletedOptionStyle}"
                                                             Command="{Binding CompletedButton.ClickCommand}">
                                                         <Grid>
-                                                            <Image Source="Assets/calender.png" Width="30" Visibility="{Binding CompletedButton.IconVisible}"/>
-                                                            <views:testload Width="30" Height="30" Grid.Column="0" Visibility="{Binding CompletedButton.LoadingVisible}"/>
+                                                            <Image Source="Assets/calender.png" Width="30"
+                                                                   Visibility="{Binding CompletedButton.IconVisible}" />
+                                                            <views:testload Width="30" Height="30" Grid.Column="0"
+                                                                            Visibility="{Binding CompletedButton.LoadingVisible}" />
                                                         </Grid>
                                                     </Button>
 
@@ -294,8 +324,10 @@
                                                             Style="{StaticResource PaidOptionStyle}"
                                                             Command="{Binding PaidButton.ClickCommand}">
                                                         <Grid>
-                                                            <Image Source="Assets/bankCard.png" Width="30" Visibility="{Binding PaidButton.IconVisible}"/>
-                                                            <views:testload Width="30" Height="30" Grid.Column="0" Visibility="{Binding PaidButton.LoadingVisible}"/>
+                                                            <Image Source="Assets/bankCard.png" Width="30"
+                                                                   Visibility="{Binding PaidButton.IconVisible}" />
+                                                            <views:testload Width="30" Height="30" Grid.Column="0"
+                                                                            Visibility="{Binding PaidButton.LoadingVisible}" />
                                                         </Grid>
                                                     </Button>
                                                 </Grid>
