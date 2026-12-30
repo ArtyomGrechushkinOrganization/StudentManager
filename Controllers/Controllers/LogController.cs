@@ -2,6 +2,7 @@
 using Contracts.LogController.Requests;
 using Contracts.LogController.Responses;
 using Database.Data;
+using Database.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -29,7 +30,12 @@ namespace Controllers.Controllers
                 return Conflict("Студента с таким id нет.");
             }
 
-            var response = new CreateLogResponse() { StudentId = request.StudentId, Kind = request.Kind, Value = request.Value, CreatedAt = DateTime.UtcNow};
+            var studentLog = new StudentLog() { StudentId = request.StudentId, Kind = request.Kind, Value = request.Value, CreatedAt = DateTime.UtcNow};
+
+            await _context.AddAsync(studentLog);
+            await _context.SaveChangesAsync();
+
+            var response = new CreateLogResponse() { StudentId = request.StudentId, Kind = request.Kind, Value = request.Value, CreatedAt = DateTime.UtcNow, Id = studentLog.Id, Status = studentLog.Status};
 
             return Ok(response);
         }
