@@ -19,7 +19,7 @@ public class Program
         builder.Services.AddJob<DefaultTimerJob, DefaultTimerOptions>(builder.Configuration);
         builder.Services.AddJob<LessonPlannerJob, LessonPlannerJobOptions>(builder.Configuration);
         builder.Services.AddJob<DayResultJob, DayResultJobOptions>(builder.Configuration);
-
+        builder.Services.AddJob<NotifierJob, NotifierJobOptions>(builder.Configuration);
 
         builder.Services.AddDbContext<DataContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
