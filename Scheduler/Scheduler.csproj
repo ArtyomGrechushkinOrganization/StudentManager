@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Telegram.Bot" Version="22.10.5.3-dev.1" />
         <ProjectReference Include="..\Database\Database.csproj" />
         <ProjectReference Include="..\Contracts\Contracts.csproj" />
         <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
